@@ -6,7 +6,7 @@
 **Prioridade:** Alta
 **Story Points:** 5
 **Sprint:** Sprint 02
-**Status:** To Do
+**Status:** Review
 **Behavior Change Esperado:** YES
 
 ---
@@ -31,15 +31,15 @@ Nenhum ponto pendente.
 
 ## Criterios de Aceitacao
 
-- [ ] **Criterio 1 (Contract-First — NFR06):** Criado `docs/contracts/supabase_tree_repository.yaml` documentando entidades (`TreeRecord`, `PersonRecord`, `MarriageRecord`), operações do repositório, RPC `replace_user_tree` e códigos de erro observáveis padronizados com `docs/contracts/error_standard.yaml`.
-- [ ] **Criterio 2 (Provisionamento — FR13):** Projeto Supabase **`Asherah-DB`** criado na organização `Informmagic` (`sa-east-1`) em estado `ACTIVE_HEALTHY`.
-- [ ] **Criterio 3 (Schema relacional — FR13, FR14, BR11, BR13):** Migration versionada em `database/migrations/` cria em `public`:
+- [x] **Criterio 1 (Contract-First — NFR06):** Criado `docs/contracts/supabase_tree_repository.yaml` documentando entidades (`TreeRecord`, `PersonRecord`, `MarriageRecord`), operações do repositório, RPC `replace_user_tree` e códigos de erro observáveis padronizados com `docs/contracts/error_standard.yaml`.
+- [x] **Criterio 2 (Provisionamento — FR13):** Projeto Supabase **`Asherah-DB`** criado na organização `Informmagic` (`sa-east-1`) em estado `ACTIVE_HEALTHY`.
+- [x] **Criterio 3 (Schema relacional — FR13, FR14, BR11, BR13):** Migration versionada em `database/migrations/` cria em `public`:
   - `trees` (`id`, `user_id`, `name`, `is_default`, `created_at`, `updated_at`) com índice único parcial `trees(user_id) WHERE is_default`,
-  - `people` (`id`, `tree_id`, `user_id`, `name`, `birth`, `death`, `color`, `parent_marriage_id DEFERRABLE INITIALLY DEFERRED`, `lateral`, `created_at`, `updated_at`),
+  - `people` (`id`, `tree_id`, `user_id`, `name`, `birth`, `death`, `color`, `parent_marriage_id DEFERRABLE INITIALLY DEFERRED`, `is_lateral`, `created_at`, `updated_at`),
   - `marriages` (`id`, `tree_id`, `user_id`, `spouse_a_id`, `spouse_b_id`, `marriage_date`, `separation_date`, `color_override`, `status`, `created_at`, `updated_at`),
   - `CHECK` constraints (`death >= birth`, `separation_date > marriage_date`, `spouse_a_id <> spouse_b_id`, cor `#RRGGBB`, `status IN ('ativo','separado','viuvo')`, nome não vazio) e triggers de `updated_at`.
-- [ ] **Criterio 4 (Índices — NFR07):** Índices criados em `trees(user_id)`, `people(tree_id)`, `people(user_id)`, `people(parent_marriage_id)`, `marriages(tree_id)`, `marriages(user_id)`, `marriages(spouse_a_id)`, `marriages(spouse_b_id)`.
-- [ ] **Criterio 5 (Verificação real no banco):** Tabelas, constraints e índices verificados diretamente em `Asherah-DB` via Supabase MCP (`list_tables` / `execute_sql`).
+- [x] **Criterio 4 (Índices — NFR07):** Índices criados em `trees(user_id)`, `people(tree_id)`, `people(user_id)`, `people(parent_marriage_id)`, `marriages(tree_id)`, `marriages(user_id)`, `marriages(spouse_a_id)`, `marriages(spouse_b_id)`.
+- [x] **Criterio 5 (Verificação real no banco):** Tabelas, constraints e índices verificados diretamente em `Asherah-DB` via Supabase MCP (`list_tables` / `execute_sql`).
 
 ---
 
