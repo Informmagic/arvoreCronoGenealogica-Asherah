@@ -1,0 +1,120 @@
+# Product Backlog
+
+**Produto:** Árvore Crono-Genealógica - Asherah  
+**Product Owner:** Usuário (Informmagic)  
+**Ultima atualizacao:** 2026-12-18  
+
+---
+
+## Visao do Produto
+
+> Aplicativo web interativo desktop-first em português do Brasil (`DD/MM/AAAA`) que combina árvore genealógica horizontal com linha do tempo proporcional (estilo Gantt genealógico), adotando integralmente o protótipo Figma Make (`copia_integral_frontend`), com mistura subtrativa de cores RYB, diferenciação cromática em cruzamentos de linhagens, marcos estritamente nucleares, modo foco geracional e persistência desacoplada pronta para nuvem.
+
+**Documentos de origem:**
+- Discovery (`PROBLEM_READY`): `docs/discovery/arvore-crono-genealogica-asherah.md`
+- Requirements (`REQUIREMENTS_READY`): `docs/requirements/arvore-crono-genealogica-asherah.md`
+- Fonte primária de UI: `examples/figma/arvoreCronoGenealogica.zip` (`copia_integral_frontend`)
+
+Use `Spec`, `Contract` e `BDD` para rastrear os artefatos tecnicos quando a User Story exigir governanca adicional. Quando nao se aplicar, use `-`.
+
+---
+
+## Backlog Items
+
+### Alta Prioridade
+
+#### [EPIC-001] Base Crono-Genealógica, Motor Cromático e Visualização
+
+**Objetivo:** Entregar o aplicativo navegável em `frontend/` a partir do ZIP do Figma Make com régua cronológica sticky, massa inicial de 3 gerações, motor subtrativo RYB completo, conectores SVG com distinção cromática em cruzamentos, sogros recolhíveis e modo foco geracional (com avós/netos e genros/noras atenuados).  
+**Valor de negocio:** Alto  
+**Estimativa:** 15 pontos  
+**GitHub Epic Issue:** [#1](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/1)  
+
+##### User Stories
+
+| ID | Issue | Titulo | Story Points | Status | Sprint | Requisitos | Spec | Contract | BDD |
+|----|-------|--------|--------------|--------|--------|------------|------|----------|-----|
+| [US-001](stories/US-001_adocao-frontend-figma-regua-navegacao.md) | [#3](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/3) | Adoção integral do frontend Figma Make, régua sticky, navegação e massa inicial de 3 gerações | 5 | Done | Sprint 01 | FR01, FR02, FR03, FR11, NFR01, NFR02, NFR04, NFR05 | - | - | - |
+| [US-002](stories/US-002_motor-cores-ryb-segmentacao-contraste.md) | [#4](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/4) | Motor de mistura subtrativa RYB, segmentação conjugal e contraste automático | 5 | Done | Sprint 01 | FR04, BR01, BR02, BR03, BR04, BR07, NFR03 | - | - | - |
+| [US-003](stories/US-003_conectores-svg-cruzamentos-sogros-foco.md) | [#5](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/5) | Conectores SVG por união, distinção cromática em cruzamentos, sogros recolhíveis e modo foco | 5 | Done | Sprint 01 | FR07, FR08, BR05, BR08, NFR03 | - | - | - |
+
+---
+
+#### [EPIC-002] Marcos Nucleares, Interatividade, CRUD e Persistência Desacoplada
+
+**Objetivo:** Garantir a restrição estrita de marcos nucleares nas barras, o painel lateral (drawer), todos os modais CRUD em tempo real com validações, Importar/Exportar JSON e a camada assíncrona `TreeRepository` coberta por testes unitários em Vitest.  
+**Valor de negocio:** Alto  
+**Estimativa:** 8 pontos  
+**GitHub Epic Issue:** [#2](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/2)  
+
+##### User Stories
+
+| ID | Issue | Titulo | Story Points | Status | Sprint | Requisitos | Spec | Contract | BDD |
+|----|-------|--------|--------------|--------|--------|------------|------|----------|-----|
+| [US-004](stories/US-004_marcos-nucleares-e-drawer-lateral.md) | [#6](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/6) | Marcos exclusivamente nucleares na barra e painel lateral (drawer) de detalhes | 3 | Done | Sprint 01 | FR05, FR06, BR06, NFR03, NFR05 | - | - | - |
+| [US-005](stories/US-005_crud-tempo-real-repository-json.md) | [#7](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/7) | Modais CRUD em tempo real, `TreeRepository` desacoplado e Importar/Exportar JSON | 5 | Done | Sprint 01 | FR09, FR10, BR09, NFR02, NFR03 | - | - | - |
+
+---
+
+## Roadmap Overview
+
+### Fase 1 — MVP Local-First (Concluído — Sprint 01: 23/23 pontos)
+- [x] **Vertical Slice Inicial (`US-001`):** Frontend Figma Make rodando em `frontend/` com build limpo, `vitest` configurado e 3 gerações navegáveis.
+- [x] **Motor Cromático e Linhagens (`US-002`, `US-003`):** Mistura RYB, desbotamento, contraste, `BR08` (distinção de linhas cruzadas), sogros recolhíveis e modo foco com avós/netos (genros/noras atenuados).
+- [x] **Marcos Nucleares, CRUD e Persistência (`US-004`, `US-005`):** Restrição nuclear estrita, drawer lateral, modais com validações, `TreeRepository` e Importar/Exportar JSON.
+
+### Fase 2 — Evolução em Nuvem (LATER — fora do escopo atual)
+- [ ] Adaptador `SupabaseTreeRepository` / PostgreSQL (Aiven) + migrations em `database/`.
+- [ ] Autenticação, controle de acesso por família e exportação PNG/SVG/PDF/GEDCOM.
+
+---
+
+## IA Insights
+
+### Priorizacao Sugerida
+
+1. Iniciar pela **`US-001`** como primeiro vertical slice executável (desbloqueia todas as demais stories e valida build + `vitest` + paridade Figma desde o início).
+2. Seguir com **`US-002`** e **`US-003`** para fechar todo o motor de cores e geometria/conectores (incluindo a regra crítica `BR08` de cruzamentos e o modo foco com avós/netos).
+3. Fechar o MVP com **`US-004`** e **`US-005`** cobrindo marcos nucleares, drawer, modais CRUD, validações e `LocalStorageRepository` + JSON.
+
+### Riscos Identificados
+
+- **Colisão cromática em cruzamentos (`BR08`):** Na massa inicial, `Antônio+Helena` e `João+Rosa` produzem Verde, e `Carlos+Clara` e `Mariana+Roberto` produzem Roxo; precisa de detecção geométrica e diferenciação determinística cobertas em `US-003`.
+- **Compatibilidade Vite 8 + Vitest:** Validar versão compatível de `vitest` na `US-001` durante a instalação em `frontend/`.
+
+### Oportunidades
+
+- Como o ZIP do Figma Make já traz a maior parte da base de código estruturada (`colorMix.ts`, `timelineLayout.ts`, `treeRepository.ts`, `TreePanels.tsx`, `App.tsx`), a execução das 5 stories será altamente focada em extração fiel, auditoria de conformidade, implementação cirúrgica das regras novas (`BR08`, refinamento de `FR08` e validações) e suíte robusta de testes unitários em `vitest`.
+
+---
+
+## Backlog Refinement Notes
+
+**Ultima sessao:** 2026-12-18
+
+### Decisoes
+
+- Estratégia de UI confirmada: `copia_integral_frontend` a partir de `examples/figma/arvoreCronoGenealogica.zip`, com permissão para ajustar hexadecimais quando necessário (`#F8FAFC`, `#E2E8F0` e `BR08`).
+- Runner de testes unitários aprovado: `vitest` (`devDependency` em `frontend/package.json`, conforme Regra 6).
+- Modo foco (`FR08`): destaca toda a linhagem vertical direta (incluindo avós e netos) + cônjuge(s) da pessoa focada + linhas conectoras até os netos, mantendo genros/noras atenuados (`opacity: 0.22`) ao focar nos avós.
+- Repositório Git local configurado na branch `chore/01-init-scrumaidev` com `origin` apontando para `https://github.com/Informmagic/arvoreCronoGenealogica-Asherah`.
+- Governança: todas as 5 stories em **Nível ScrumAIDev 1** (sem Spec/Contract separados nesta fase local-first).
+
+### Items Refinados
+
+- `US-001` — Adoção integral do frontend Figma Make, régua sticky, navegação e massa inicial de 3 gerações — 5 pts (Spec: - / Contract: - / BDD: -)
+- `US-002` — Motor de mistura subtrativa RYB, segmentação conjugal e contraste automático — 5 pts (Spec: - / Contract: - / BDD: -)
+- `US-003` — Conectores SVG por união, distinção cromática em cruzamentos, sogros recolhíveis e modo foco — 5 pts (Spec: - / Contract: - / BDD: -)
+- `US-004` — Marcos exclusivamente nucleares na barra e painel lateral (drawer) de detalhes — 3 pts (Spec: - / Contract: - / BDD: -)
+- `US-005` — Modais CRUD em tempo real, `TreeRepository` desacoplado e Importar/Exportar JSON — 5 pts (Spec: - / Contract: - / BDD: -)
+
+---
+
+## Glossario e Definicoes
+
+| Termo | Definicao |
+|-------|-----------|
+| **Mistura RYB** | Mistura subtrativa de cores estilo pigmento/tinta (Azul+Amarelo=Verde, Vermelho+Amarelo=Laranja, Azul+Vermelho=Roxo). |
+| **Marcos Nucleares** | Eventos restritos ao núcleo imediato da pessoa: próprio casamento/separação/viuvez/óbito, nascimento de filho(a) e falecimento de pai, mãe, cônjuge ou filho(a). |
+| **Ascendentes Laterais (Sogros)** | Pais de um cônjuge cuja linhagem secundária fica recolhida por padrão sob `+ Ver pais de [Nome]`. |
+| **`copia_integral_frontend`** | Estratégia ScrumAIDev (Regra 12) que adota o app navegável exportado do Figma Make como fonte primária da UI em `frontend/`. |
