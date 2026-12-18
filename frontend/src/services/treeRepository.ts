@@ -102,13 +102,14 @@ function validate(data: TreeData): TreeData {
 const KEY = 'arvore-crono-genealogica:v1'
 function upsert<T extends { id: string }>(items: T[], item: T) { return items.some(x => x.id === item.id) ? items.map(x => x.id === item.id ? item : x) : [...items, item] }
 export class LocalStorageRepository implements TreeRepository {
+  constructor(private readonly storage: Pick<Storage, 'getItem' | 'setItem'> = globalThis.localStorage) {}
   async listAll() {
-    const raw = localStorage.getItem(KEY)
+    const raw = this.storage.getItem(KEY)
     return raw ? validate(JSON.parse(raw)) : structuredClone(seed)
   }
   private write(data: TreeData) {
     const checked = validate(data)
-    localStorage.setItem(KEY, JSON.stringify(checked))
+    this.storage.setItem(KEY, JSON.stringify(checked))
     return checked
   }
   async savePerson(person: Person) {

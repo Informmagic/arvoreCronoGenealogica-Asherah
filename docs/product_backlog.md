@@ -52,7 +52,7 @@ Use `Spec`, `Contract` e `BDD` para rastrear os artefatos tecnicos quando a User
 | ID | Issue | Titulo | Story Points | Status | Sprint | Requisitos | Spec | Contract | BDD |
 |----|-------|--------|--------------|--------|--------|------------|------|----------|-----|
 | [US-004](stories/US-004_marcos-nucleares-e-drawer-lateral.md) | [#6](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/6) | Marcos exclusivamente nucleares na barra e painel lateral (drawer) de detalhes | 3 | Review | Sprint 01 | FR05, FR06, BR06, NFR03, NFR05 | - | - | - |
-| [US-005](stories/US-005_crud-tempo-real-repository-json.md) | [#7](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/7) | Modais CRUD em tempo real, `TreeRepository` desacoplado e Importar/Exportar JSON | 5 | To Do | Sprint 01 | FR09, FR10, BR09, NFR02, NFR03 | - | - | - |
+| [US-005](stories/US-005_crud-tempo-real-repository-json.md) | [#7](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/7) | Modais CRUD em tempo real, `TreeRepository` desacoplado e Importar/Exportar JSON | 5 | Review | Sprint 01 | FR09, FR10, BR09, NFR02, NFR03 | - | - | - |
 
 ---
 

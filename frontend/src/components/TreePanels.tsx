@@ -58,12 +58,12 @@ export function EditorPanel({ editor, data, repository, close, saved }: { editor
   const [custom, setCustom] = useState<string>()
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
-  const [marriageId, setMarriageId] = useState('')
+  const unionOptions = data.marriages.filter(m => m.status === 'ativo' && (editor.type !== 'separation' || !editor.personId || spouseIds(m).includes(editor.personId)))
+  const [marriageId, setMarriageId] = useState(editor.type === 'separation' && unionOptions.length === 1 ? unionOptions[0].id : '')
   const names = (m: Marriage) => spouseIds(m).map(id => data.people.find(p => p.id === id)?.name).join(' + ')
   const colorA = data.people.find(p => p.id === a)?.color
   const colorB = b === 'new' ? color : data.people.find(p => p.id === b)?.color
   const mix = colorA && colorB ? mixPigmentColors(colorA, colorB) : undefined
-  const unionOptions = data.marriages.filter(m => m.status === 'ativo' && (editor.type !== 'separation' || !editor.personId || spouseIds(m).includes(editor.personId)))
   const title = editor.type === 'person' ? person ? 'Editar pessoa' : 'Adicionar pessoa' : editor.type === 'marriage' ? 'Registrar casamento' : editor.type === 'separation' ? 'Registrar separação' : editor.type === 'delete' ? 'Excluir pessoa' : 'Importar árvore'
   async function submit(ev: FormEvent<HTMLFormElement>) {
     ev.preventDefault()

@@ -6,7 +6,7 @@
 **Prioridade:** Alta
 **Story Points:** 5
 **Sprint:** Sprint 01
-**Status:** To Do
+**Status:** Review
 **Behavior Change Esperado:** YES
 
 ---
@@ -37,16 +37,16 @@ Nenhum ponto pendente.
 
 ## Criterios de Aceitacao
 
-- [ ] **Criterio 1 (Modal `+ Adicionar Pessoa` — FR09):** Permite informar Nome, Data de nascimento (`DD/MM/AAAA`), Data de óbito (opcional), Cor individual inicial (com seletor visual e sugestão automática sem repetir cor de pais/irmãos), vínculo opcional com casamento existente dos pais e opção para vincular/cadastrar ascendentes (como sogros/pais de um cônjuge), atualizando o canvas imediatamente.
-- [ ] **Criterio 2 (Modal `+ Registrar Casamento` — FR09):** Permite selecionar Pessoa A, Pessoa B (existente ou criar novo cônjuge inline), Data do casamento e exibe **pré-visualização ao vivo** de `mixPigmentColors(corA, corB)` com opção de ajuste manual (`colorOverride`).
-- [ ] **Criterio 3 (Modal `Registrar Separação` — FR09):** Lista casamentos ativos, solicita data da separação (`DD/MM/AAAA`), atualiza o status do casamento para `'separado'` e aplica imediatamente o segmento desbotado a ambos os cônjuges.
-- [ ] **Criterio 4 (Validações e integridade referencial — BR09):**
+- [x] **Criterio 1 (Modal `+ Adicionar Pessoa` — FR09):** Permite informar Nome, Data de nascimento (`DD/MM/AAAA`), Data de óbito (opcional), Cor individual inicial (com seletor visual e sugestão automática sem repetir cor de pais/irmãos), vínculo opcional com casamento existente dos pais e opção para vincular/cadastrar ascendentes (como sogros/pais de um cônjuge), atualizando o canvas imediatamente.
+- [x] **Criterio 2 (Modal `+ Registrar Casamento` — FR09):** Permite selecionar Pessoa A, Pessoa B (existente ou criar novo cônjuge inline), Data do casamento e exibe **pré-visualização ao vivo** de `mixPigmentColors(corA, corB)` com opção de ajuste manual (`colorOverride`).
+- [x] **Criterio 3 (Modal `Registrar Separação` — FR09):** Lista casamentos ativos, solicita data da separação (`DD/MM/AAAA`), atualiza o status do casamento para `'separado'` e aplica imediatamente o segmento desbotado a ambos os cônjuges.
+- [x] **Criterio 4 (Validações e integridade referencial — BR09):**
   - Rejeita datas inválidas ou inconsistentes (ex.: óbito anterior ao nascimento, separação anterior ao casamento) com mensagem clara em `pt-BR`.
   - Ao excluir uma pessoa (`deletePerson`), remove seus casamentos associados e limpa `parentMarriageId` dos filhos dessas uniões (zero referências órfãs).
-- [ ] **Criterio 5 (`TreeRepository` desacoplado e Importar/Exportar JSON — FR10, BR09, NFR02):**
+- [x] **Criterio 5 (`TreeRepository` desacoplado e Importar/Exportar JSON — FR10, BR09, NFR02):**
   - `src/services/treeRepository.ts` expõe interface assíncrona `TreeRepository` (`listAll`, `savePerson`, `saveMarriage`, `deletePerson`, `exportJson`, `importJson`) com implementação `LocalStorageRepository` e modelos `Person`, `Marriage`, `NuclearEvent` usando UUIDs e FKs explícitas.
   - `exportJson` produz JSON válido restaurável por `importJson` sem perda de dados; `importJson` com JSON malformado ou schema inválido falha com mensagem amigável sem corromper os dados salvos no `LocalStorage`.
-- [ ] **Criterio 6 (Cobertura Vitest — NFR03):** Testes unitários em `frontend/src/services/treeRepository.test.ts` cobrem `listAll` (com seed inicial e com dados salvos), `savePerson`, `saveMarriage` (com cônjuge existente e novo), separação, `deletePerson` sem órfãos, `exportJson`/`importJson` (sucesso e erro).
+- [x] **Criterio 6 (Cobertura Vitest — NFR03):** Testes unitários em `frontend/src/services/treeRepository.test.ts` cobrem `listAll` (com seed inicial e com dados salvos), `savePerson`, `saveMarriage` (com cônjuge existente e novo), separação, `deletePerson` sem órfãos, `exportJson`/`importJson` (sucesso e erro).
 
 ---
 
@@ -125,7 +125,7 @@ Base visual em `examples/figma/arvoreCronoGenealogica.zip`.
 
 ## Tasks (Breakdown)
 
-*A detalhar no `/scrumaidev-sprint-planning` e em `docs/tasks/breakdown_US-005.md`.*
+Detalhado e concluído em [breakdown_US-005.md](../tasks/breakdown_US-005.md).
 
 ---
 
