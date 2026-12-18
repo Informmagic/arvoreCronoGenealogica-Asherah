@@ -5,8 +5,8 @@
 **GitHub US Issue:** -
 **Prioridade:** Alta
 **Story Points:** 3
-**Sprint:** A definir (`/scrumaidev-sprint-planning`)
-**Status:** Backlog
+**Sprint:** Sprint 01
+**Status:** To Do
 **Behavior Change Esperado:** YES
 
 ---

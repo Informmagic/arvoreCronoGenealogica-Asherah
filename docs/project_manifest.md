@@ -1,13 +1,13 @@
 # Project Manifest
 
 **Framework:** ScrumAIDev
-**Status do projeto:** UNDEFINED
-**Projeto atual:** A definir
-**Origem do contexto:** A definir (figma | código | usuário | híbrido)
-**Confiança do contexto:** baixa
-**Contexto processado:** não
-**Estado operacional:** Pré-inicialização — sem sprint ativa, sem backlog gerado
-**Última atualização:** N/A
+**Status do projeto:** DEFINED
+**Projeto atual:** Árvore Crono-Genealógica - Asherah
+**Origem do contexto:** híbrido (`examples/figma/arvoreCronoGenealogica.zip` + Discovery/Requirements aprovados)
+**Confiança do contexto:** alta
+**Contexto processado:** sim
+**Estado operacional:** Sprint 01 planejada — `US-001` a `US-005` selecionadas (23 pts), pronta para `/scrumaidev-feature-development`
+**Última atualização:** `docs/sprints/sprint_planning_01.md`
 
 ## GitHub Planning Defaults
 
@@ -21,7 +21,7 @@
 
 ## Framework Maturity Defaults
 
-- `agileaidev_level`: `0`
+- `agileaidev_level`: `1`
 - `spec_bdd_governance`: `available`
 - `contract_first`: `docs_only`
 - `contract_validation`: `not_configured`
@@ -30,9 +30,9 @@
 - `mock_strategy`: `not_configured`
 - `type_generation`: `not_configured`
 - `ci_contract_gates`: `optional_noop`
-- `frontend_stack`: `undefined`
-- `backend_stack`: `undefined`
-- `database_stack`: `undefined`
+- `frontend_stack`: `React 19 + TypeScript 5.7 + Vite 8 + Tailwind CSS v4 + Vitest`
+- `backend_stack`: `none (local-first)`
+- `database_stack`: `LocalStorage (TreeRepository pronto para PostgreSQL/Supabase)`
 
 ## Agent Delegation Defaults
 
@@ -84,8 +84,8 @@ Após o primeiro /sprint-planning de um projeto derivado, atualizar este manifes
 
 ## Estado Atual do Projeto
 
-- Sprint ativa: **nenhuma**
-- Backlog: **não gerado**
-- Próximo passo sugerido: iniciar com `/init-project`; depois, se aplicável, usar `/sprint-planning`
+- Sprint ativa: **Sprint 01** (`docs/sprints/sprint_planning_01.md` — `US-001` a `US-005`, 23 pts)
+- Backlog: **gerado** (`docs/product_backlog.md`)
+- Próximo passo sugerido: iniciar `/scrumaidev-feature-development` pela `US-001` (ou publicar issues no GitHub com `/scrumaidev-publish-github-planning`)
 
 > Atualize apenas ao final de cada sprint ou mudança relevante. Evite atualizações desnecessárias.

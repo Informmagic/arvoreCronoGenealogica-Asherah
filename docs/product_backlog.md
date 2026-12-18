@@ -34,9 +34,9 @@ Use `Spec`, `Contract` e `BDD` para rastrear os artefatos tecnicos quando a User
 
 | ID | Issue | Titulo | Story Points | Status | Sprint | Requisitos | Spec | Contract | BDD |
 |----|-------|--------|--------------|--------|--------|------------|------|----------|-----|
-| [US-001](stories/US-001_adocao-frontend-figma-regua-navegacao.md) | - | Adoção integral do frontend Figma Make, régua sticky, navegação e massa inicial de 3 gerações | 5 | Backlog | - | FR01, FR02, FR03, FR11, NFR01, NFR02, NFR04, NFR05 | - | - | - |
-| [US-002](stories/US-002_motor-cores-ryb-segmentacao-contraste.md) | - | Motor de mistura subtrativa RYB, segmentação conjugal e contraste automático | 5 | Backlog | - | FR04, BR01, BR02, BR03, BR04, BR07, NFR03 | - | - | - |
-| [US-003](stories/US-003_conectores-svg-cruzamentos-sogros-foco.md) | - | Conectores SVG por união, distinção cromática em cruzamentos, sogros recolhíveis e modo foco | 5 | Backlog | - | FR07, FR08, BR05, BR08, NFR03 | - | - | - |
+| [US-001](stories/US-001_adocao-frontend-figma-regua-navegacao.md) | - | Adoção integral do frontend Figma Make, régua sticky, navegação e massa inicial de 3 gerações | 5 | To Do | Sprint 01 | FR01, FR02, FR03, FR11, NFR01, NFR02, NFR04, NFR05 | - | - | - |
+| [US-002](stories/US-002_motor-cores-ryb-segmentacao-contraste.md) | - | Motor de mistura subtrativa RYB, segmentação conjugal e contraste automático | 5 | To Do | Sprint 01 | FR04, BR01, BR02, BR03, BR04, BR07, NFR03 | - | - | - |
+| [US-003](stories/US-003_conectores-svg-cruzamentos-sogros-foco.md) | - | Conectores SVG por união, distinção cromática em cruzamentos, sogros recolhíveis e modo foco | 5 | To Do | Sprint 01 | FR07, FR08, BR05, BR08, NFR03 | - | - | - |
 
 ---
 
@@ -51,8 +51,8 @@ Use `Spec`, `Contract` e `BDD` para rastrear os artefatos tecnicos quando a User
 
 | ID | Issue | Titulo | Story Points | Status | Sprint | Requisitos | Spec | Contract | BDD |
 |----|-------|--------|--------------|--------|--------|------------|------|----------|-----|
-| [US-004](stories/US-004_marcos-nucleares-e-drawer-lateral.md) | - | Marcos exclusivamente nucleares na barra e painel lateral (drawer) de detalhes | 3 | Backlog | - | FR05, FR06, BR06, NFR03, NFR05 | - | - | - |
-| [US-005](stories/US-005_crud-tempo-real-repository-json.md) | - | Modais CRUD em tempo real, `TreeRepository` desacoplado e Importar/Exportar JSON | 5 | Backlog | - | FR09, FR10, BR09, NFR02, NFR03 | - | - | - |
+| [US-004](stories/US-004_marcos-nucleares-e-drawer-lateral.md) | - | Marcos exclusivamente nucleares na barra e painel lateral (drawer) de detalhes | 3 | To Do | Sprint 01 | FR05, FR06, BR06, NFR03, NFR05 | - | - | - |
+| [US-005](stories/US-005_crud-tempo-real-repository-json.md) | - | Modais CRUD em tempo real, `TreeRepository` desacoplado e Importar/Exportar JSON | 5 | To Do | Sprint 01 | FR09, FR10, BR09, NFR02, NFR03 | - | - | - |
 
 ---
 
