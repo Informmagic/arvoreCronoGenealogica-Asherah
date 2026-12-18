@@ -1,8 +1,8 @@
 # User Story: [US-005] Modais CRUD em tempo real, TreeRepository desacoplado e Importar/Exportar JSON
 
 **Epic:** EPIC-002 — Marcos Nucleares, Interatividade, CRUD e Persistência Desacoplada
-**GitHub Epic Issue:** -
-**GitHub US Issue:** -
+**GitHub Epic Issue:** [#2](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/2)
+**GitHub US Issue:** [#7](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/7)
 **Prioridade:** Alta
 **Story Points:** 5
 **Sprint:** Sprint 01

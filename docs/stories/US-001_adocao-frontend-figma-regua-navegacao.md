@@ -1,8 +1,8 @@
 # User Story: [US-001] Adoção integral do frontend Figma Make, régua sticky, navegação e massa inicial de 3 gerações
 
 **Epic:** EPIC-001 — Base Crono-Genealógica, Motor Cromático e Visualização
-**GitHub Epic Issue:** -
-**GitHub US Issue:** -
+**GitHub Epic Issue:** [#1](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/1)
+**GitHub US Issue:** [#3](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/3)
 **Prioridade:** Alta
 **Story Points:** 5
 **Sprint:** Sprint 01

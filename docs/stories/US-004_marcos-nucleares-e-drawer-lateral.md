@@ -1,8 +1,8 @@
 # User Story: [US-004] Marcos exclusivamente nucleares na barra e painel lateral (drawer) de detalhes
 
 **Epic:** EPIC-002 — Marcos Nucleares, Interatividade, CRUD e Persistência Desacoplada
-**GitHub Epic Issue:** -
-**GitHub US Issue:** -
+**GitHub Epic Issue:** [#2](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/2)
+**GitHub US Issue:** [#6](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/6)
 **Prioridade:** Alta
 **Story Points:** 3
 **Sprint:** Sprint 01

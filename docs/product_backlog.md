@@ -28,15 +28,15 @@ Use `Spec`, `Contract` e `BDD` para rastrear os artefatos tecnicos quando a User
 **Objetivo:** Entregar o aplicativo navegável em `frontend/` a partir do ZIP do Figma Make com régua cronológica sticky, massa inicial de 3 gerações, motor subtrativo RYB completo, conectores SVG com distinção cromática em cruzamentos, sogros recolhíveis e modo foco geracional (com avós/netos e genros/noras atenuados).  
 **Valor de negocio:** Alto  
 **Estimativa:** 15 pontos  
-**GitHub Epic Issue:** -  
+**GitHub Epic Issue:** [#1](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/1)  
 
 ##### User Stories
 
 | ID | Issue | Titulo | Story Points | Status | Sprint | Requisitos | Spec | Contract | BDD |
 |----|-------|--------|--------------|--------|--------|------------|------|----------|-----|
-| [US-001](stories/US-001_adocao-frontend-figma-regua-navegacao.md) | - | Adoção integral do frontend Figma Make, régua sticky, navegação e massa inicial de 3 gerações | 5 | To Do | Sprint 01 | FR01, FR02, FR03, FR11, NFR01, NFR02, NFR04, NFR05 | - | - | - |
-| [US-002](stories/US-002_motor-cores-ryb-segmentacao-contraste.md) | - | Motor de mistura subtrativa RYB, segmentação conjugal e contraste automático | 5 | To Do | Sprint 01 | FR04, BR01, BR02, BR03, BR04, BR07, NFR03 | - | - | - |
-| [US-003](stories/US-003_conectores-svg-cruzamentos-sogros-foco.md) | - | Conectores SVG por união, distinção cromática em cruzamentos, sogros recolhíveis e modo foco | 5 | To Do | Sprint 01 | FR07, FR08, BR05, BR08, NFR03 | - | - | - |
+| [US-001](stories/US-001_adocao-frontend-figma-regua-navegacao.md) | [#3](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/3) | Adoção integral do frontend Figma Make, régua sticky, navegação e massa inicial de 3 gerações | 5 | To Do | Sprint 01 | FR01, FR02, FR03, FR11, NFR01, NFR02, NFR04, NFR05 | - | - | - |
+| [US-002](stories/US-002_motor-cores-ryb-segmentacao-contraste.md) | [#4](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/4) | Motor de mistura subtrativa RYB, segmentação conjugal e contraste automático | 5 | To Do | Sprint 01 | FR04, BR01, BR02, BR03, BR04, BR07, NFR03 | - | - | - |
+| [US-003](stories/US-003_conectores-svg-cruzamentos-sogros-foco.md) | [#5](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/5) | Conectores SVG por união, distinção cromática em cruzamentos, sogros recolhíveis e modo foco | 5 | To Do | Sprint 01 | FR07, FR08, BR05, BR08, NFR03 | - | - | - |
 
 ---
 
@@ -45,14 +45,14 @@ Use `Spec`, `Contract` e `BDD` para rastrear os artefatos tecnicos quando a User
 **Objetivo:** Garantir a restrição estrita de marcos nucleares nas barras, o painel lateral (drawer), todos os modais CRUD em tempo real com validações, Importar/Exportar JSON e a camada assíncrona `TreeRepository` coberta por testes unitários em Vitest.  
 **Valor de negocio:** Alto  
 **Estimativa:** 8 pontos  
-**GitHub Epic Issue:** -  
+**GitHub Epic Issue:** [#2](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/2)  
 
 ##### User Stories
 
 | ID | Issue | Titulo | Story Points | Status | Sprint | Requisitos | Spec | Contract | BDD |
 |----|-------|--------|--------------|--------|--------|------------|------|----------|-----|
-| [US-004](stories/US-004_marcos-nucleares-e-drawer-lateral.md) | - | Marcos exclusivamente nucleares na barra e painel lateral (drawer) de detalhes | 3 | To Do | Sprint 01 | FR05, FR06, BR06, NFR03, NFR05 | - | - | - |
-| [US-005](stories/US-005_crud-tempo-real-repository-json.md) | - | Modais CRUD em tempo real, `TreeRepository` desacoplado e Importar/Exportar JSON | 5 | To Do | Sprint 01 | FR09, FR10, BR09, NFR02, NFR03 | - | - | - |
+| [US-004](stories/US-004_marcos-nucleares-e-drawer-lateral.md) | [#6](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/6) | Marcos exclusivamente nucleares na barra e painel lateral (drawer) de detalhes | 3 | To Do | Sprint 01 | FR05, FR06, BR06, NFR03, NFR05 | - | - | - |
+| [US-005](stories/US-005_crud-tempo-real-repository-json.md) | [#7](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/7) | Modais CRUD em tempo real, `TreeRepository` desacoplado e Importar/Exportar JSON | 5 | To Do | Sprint 01 | FR09, FR10, BR09, NFR02, NFR03 | - | - | - |
 
 ---
 

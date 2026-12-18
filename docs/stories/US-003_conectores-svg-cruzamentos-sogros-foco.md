@@ -1,8 +1,8 @@
 # User Story: [US-003] Conectores SVG por união, distinção cromática em cruzamentos, sogros recolhíveis e modo foco
 
 **Epic:** EPIC-001 — Base Crono-Genealógica, Motor Cromático e Visualização
-**GitHub Epic Issue:** -
-**GitHub US Issue:** -
+**GitHub Epic Issue:** [#1](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/1)
+**GitHub US Issue:** [#5](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/5)
 **Prioridade:** Alta
 **Story Points:** 5
 **Sprint:** Sprint 01

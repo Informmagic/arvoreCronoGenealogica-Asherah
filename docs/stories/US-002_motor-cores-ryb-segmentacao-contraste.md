@@ -1,8 +1,8 @@
 # User Story: [US-002] Motor de mistura subtrativa RYB, segmentação conjugal e contraste automático
 
 **Epic:** EPIC-001 — Base Crono-Genealógica, Motor Cromático e Visualização
-**GitHub Epic Issue:** -
-**GitHub US Issue:** -
+**GitHub Epic Issue:** [#1](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/1)
+**GitHub US Issue:** [#4](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/4)
 **Prioridade:** Alta
 **Story Points:** 5
 **Sprint:** Sprint 01

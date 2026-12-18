@@ -4,9 +4,9 @@
 **Participantes:** Usuário (Product Owner) + Antigravity (ScrumAIDev Agent)  
 **Sprint Duration:** 2 semanas (execução contínua MVP)  
 **Sprint Goal:** Entregar o MVP navegável da Árvore Crono-Genealógica - Asherah em `frontend/` via `copia_integral_frontend`, com régua cronológica sticky, mistura subtrativa RYB, diferenciação cromática em cruzamentos (`BR08`), sogros recolhíveis, modo foco geracional (avós/netos com genros/noras atenuados), marcos estritamente nucleares, CRUD + JSON sobre `TreeRepository` e suíte de testes unitários em Vitest.  
-**GitHub Project:** -  
+**GitHub Project:** - (Nível 1 - Base)  
 **GitHub Sprint Iteration:** -  
-**GitHub Sprint Milestone:** -  
+**GitHub Sprint Milestone:** [Sprint: Sprint 01](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/milestone/1)  
 
 ---
 
@@ -46,8 +46,8 @@
 ### [US-001] Adoção integral do frontend Figma Make, régua sticky, navegação e massa inicial de 3 gerações
 
 - **Prioridade:** Alta
-- **GitHub Epic Issue:** -
-- **GitHub US Issue:** -
+- **GitHub Epic Issue:** [#1](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/1)
+- **GitHub US Issue:** [#3](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/3)
 - **Story Points:** 5
 - **Assignee:** Time / Agente
 - **Nivel ScrumAIDev:** 1
@@ -71,8 +71,8 @@
 ### [US-002] Motor de mistura subtrativa RYB, segmentação conjugal e contraste automático
 
 - **Prioridade:** Alta
-- **GitHub Epic Issue:** -
-- **GitHub US Issue:** -
+- **GitHub Epic Issue:** [#1](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/1)
+- **GitHub US Issue:** [#4](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/4)
 - **Story Points:** 5
 - **Assignee:** Time / Agente
 - **Nivel ScrumAIDev:** 1
@@ -96,8 +96,8 @@
 ### [US-003] Conectores SVG por união, distinção cromática em cruzamentos, sogros recolhíveis e modo foco
 
 - **Prioridade:** Alta
-- **GitHub Epic Issue:** -
-- **GitHub US Issue:** -
+- **GitHub Epic Issue:** [#1](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/1)
+- **GitHub US Issue:** [#5](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/5)
 - **Story Points:** 5
 - **Assignee:** Time / Agente
 - **Nivel ScrumAIDev:** 1
@@ -120,8 +120,8 @@
 ### [US-004] Marcos exclusivamente nucleares na barra e painel lateral (drawer) de detalhes
 
 - **Prioridade:** Alta
-- **GitHub Epic Issue:** -
-- **GitHub US Issue:** -
+- **GitHub Epic Issue:** [#2](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/2)
+- **GitHub US Issue:** [#6](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/6)
 - **Story Points:** 3
 - **Assignee:** Time / Agente
 - **Nivel ScrumAIDev:** 1
@@ -143,8 +143,8 @@
 ### [US-005] Modais CRUD em tempo real, `TreeRepository` desacoplado e Importar/Exportar JSON
 
 - **Prioridade:** Alta
-- **GitHub Epic Issue:** -
-- **GitHub US Issue:** -
+- **GitHub Epic Issue:** [#2](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/2)
+- **GitHub US Issue:** [#7](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/7)
 - **Story Points:** 5
 - **Assignee:** Time / Agente
 - **Nivel ScrumAIDev:** 1
@@ -169,7 +169,7 @@
 - **Backlog fonte:** `docs/product_backlog.md`
 - **Discovery / Requirements:** `docs/discovery/arvore-crono-genealogica-asherah.md` (`PROBLEM_READY`) · `docs/requirements/arvore-crono-genealogica-asherah.md` (`REQUIREMENTS_READY`)
 - **TODO tecnico:** `docs/todo.md`
-- **GitHub Sprint Container em uso:** pendente de publicação (opcional via `/scrumaidev-publish-github-planning`)
+- **GitHub Sprint Container em uso:** Milestone (`Nivel 1 - Base`: [Sprint: Sprint 01](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/milestone/1))
 - **Specs a criar/atualizar:** N/A (Nível 1)
 - **Contracts a criar/atualizar:** N/A (Nível 1, local-first)
 - **BDD a criar/atualizar:** N/A (Nível 1)
