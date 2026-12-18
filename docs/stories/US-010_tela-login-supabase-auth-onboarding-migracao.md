@@ -1,8 +1,8 @@
 # User Story: [US-010] Tela de Login/Cadastro obrigatória (Supabase Auth), onboarding de conta nova, migração `LocalStorage → Nuvem` e controles de conta
 
 **Epic:** EPIC-003 — Persistência em Nuvem (Supabase Auth + Postgres/RLS) e CI Automatizado
-**GitHub Epic Issue:** -
-**GitHub US Issue:** -
+**GitHub Epic Issue:** [#9](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/9)
+**GitHub US Issue:** [#14](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/14)
 **Prioridade:** Alta
 **Story Points:** 5
 **Sprint:** Sprint 02

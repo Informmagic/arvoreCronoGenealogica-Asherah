@@ -1,8 +1,8 @@
 # User Story: [US-008] Políticas RLS estritas, RPC transacional `replace_user_tree` (`SECURITY INVOKER`) e auditoria `get_advisors`
 
 **Epic:** EPIC-003 — Persistência em Nuvem (Supabase Auth + Postgres/RLS) e CI Automatizado
-**GitHub Epic Issue:** -
-**GitHub US Issue:** -
+**GitHub Epic Issue:** [#9](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/9)
+**GitHub US Issue:** [#12](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/12)
 **Prioridade:** Alta
 **Story Points:** 3
 **Sprint:** Sprint 02

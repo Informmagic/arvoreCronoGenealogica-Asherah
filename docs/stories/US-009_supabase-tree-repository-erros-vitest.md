@@ -1,8 +1,8 @@
 # User Story: [US-009] Cliente Supabase pinado (`@supabase/supabase-js`), `SupabaseTreeRepository`, erros padronizados e testes Vitest
 
 **Epic:** EPIC-003 — Persistência em Nuvem (Supabase Auth + Postgres/RLS) e CI Automatizado
-**GitHub Epic Issue:** -
-**GitHub US Issue:** -
+**GitHub Epic Issue:** [#9](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/9)
+**GitHub US Issue:** [#13](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/13)
 **Prioridade:** Alta
 **Story Points:** 5
 **Sprint:** Sprint 02

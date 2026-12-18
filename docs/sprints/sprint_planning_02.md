@@ -6,7 +6,7 @@
 **Sprint Goal:** Evoluir a Árvore Crono-Genealógica - Asherah para persistência segura em nuvem no Supabase (`Asherah-DB`, Postgres 17 + tabela `trees` com 1 árvore padrão automática por usuário + Supabase Auth obrigatório com e-mail/senha + RLS estrito + RPC transacional `replace_user_tree`), governada por Contract Nível 2 (`docs/contracts/supabase_tree_repository.yaml`) e protegida por CI automatizado no GitHub Actions.  
 **GitHub Project:** - (Nível 1 - Base)  
 **GitHub Sprint Iteration:** -  
-**GitHub Sprint Milestone:** - *(a publicar via `/scrumaidev-publish-github-planning`)*  
+**GitHub Sprint Milestone:** [Sprint: Sprint 02](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/milestone/2)  
 
 ---
 
@@ -39,8 +39,8 @@
 ### [US-006] Pipeline CI automatizado no GitHub Actions para `frontend/`
 
 - **Prioridade:** Alta
-- **GitHub Epic Issue:** -
-- **GitHub US Issue:** -
+- **GitHub Epic Issue:** [#9](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/9)
+- **GitHub US Issue:** [#10](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/10)
 - **Story Points:** 2
 - **Assignee:** Time / Agente
 - **Nivel ScrumAIDev:** 1
@@ -60,8 +60,8 @@
 ### [US-007] Contract Nível 2, provisionamento `Asherah-DB` e migrations relacionais (`trees`, `people`, `marriages`)
 
 - **Prioridade:** Alta
-- **GitHub Epic Issue:** -
-- **GitHub US Issue:** -
+- **GitHub Epic Issue:** [#9](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/9)
+- **GitHub US Issue:** [#11](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/11)
 - **Story Points:** 5
 - **Assignee:** Time / Agente
 - **Nivel ScrumAIDev:** 2
@@ -82,8 +82,8 @@
 ### [US-008] Políticas RLS estritas, RPC transacional `replace_user_tree` (`SECURITY INVOKER`) e auditoria `get_advisors`
 
 - **Prioridade:** Alta
-- **GitHub Epic Issue:** -
-- **GitHub US Issue:** -
+- **GitHub Epic Issue:** [#9](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/9)
+- **GitHub US Issue:** [#12](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/12)
 - **Story Points:** 3
 - **Assignee:** Time / Agente
 - **Nivel ScrumAIDev:** 2
@@ -104,8 +104,8 @@
 ### [US-009] Cliente Supabase pinado (`@supabase/supabase-js`), `SupabaseTreeRepository`, erros padronizados e testes Vitest
 
 - **Prioridade:** Alta
-- **GitHub Epic Issue:** -
-- **GitHub US Issue:** -
+- **GitHub Epic Issue:** [#9](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/9)
+- **GitHub US Issue:** [#13](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/13)
 - **Story Points:** 5
 - **Assignee:** Time / Agente
 - **Nivel ScrumAIDev:** 2
@@ -126,8 +126,8 @@
 ### [US-010] Tela de Login/Cadastro obrigatória (Supabase Auth), onboarding de conta nova, migração `LocalStorage → Nuvem` e controles de conta
 
 - **Prioridade:** Alta
-- **GitHub Epic Issue:** -
-- **GitHub US Issue:** -
+- **GitHub Epic Issue:** [#9](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/9)
+- **GitHub US Issue:** [#14](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/14)
 - **Story Points:** 5
 - **Assignee:** Time / Agente
 - **Nivel ScrumAIDev:** 2
@@ -149,7 +149,7 @@
 
 - **Backlog fonte:** `docs/product_backlog.md` (`EPIC-003`)
 - **Discovery / Requirements:** `docs/discovery/sprint-02-supabase-cloud.md` (`PROBLEM_READY`) · `docs/requirements/sprint-02-supabase-cloud.md` (`REQUIREMENTS_READY`)
-- **GitHub Sprint Container em uso:** Milestone `Sprint: Sprint 02` *(a publicar via `/scrumaidev-publish-github-planning`)*
+- **GitHub Sprint Container em uso:** Milestone (`Nivel 1 - Base`: [Sprint: Sprint 02](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/milestone/2))
 - **Specs a criar/atualizar:** N/A
 - **Contracts a criar/atualizar:** `docs/contracts/supabase_tree_repository.yaml` (alinhado a `docs/contracts/error_standard.yaml`)
 - **BDD a criar/atualizar:** N/A (coberto por testes Vitest + testes SQL de isolamento RLS)

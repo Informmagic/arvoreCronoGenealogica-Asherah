@@ -1,8 +1,8 @@
 # User Story: [US-007] Contract Nível 2, provisionamento `Asherah-DB` e migrations relacionais (`trees`, `people`, `marriages`)
 
 **Epic:** EPIC-003 — Persistência em Nuvem (Supabase Auth + Postgres/RLS) e CI Automatizado
-**GitHub Epic Issue:** -
-**GitHub US Issue:** -
+**GitHub Epic Issue:** [#9](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/9)
+**GitHub US Issue:** [#11](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/11)
 **Prioridade:** Alta
 **Story Points:** 5
 **Sprint:** Sprint 02

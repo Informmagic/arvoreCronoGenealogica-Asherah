@@ -61,17 +61,17 @@ Use `Spec`, `Contract` e `BDD` para rastrear os artefatos tecnicos quando a User
 **Objetivo:** Migrar a persistência da árvore para o projeto Supabase dedicado `Asherah-DB` (`sa-east-1`) com tabela `trees` (1 árvore padrão automática por usuário), login obrigatório via Supabase Auth (e-mail/senha), RLS estrito, RPC transacional `replace_user_tree`, contrato governado Nível 2 (`docs/contracts/supabase_tree_repository.yaml`) e pipeline CI no GitHub Actions.  
 **Valor de negocio:** Alto  
 **Estimativa:** 20 pontos  
-**GitHub Epic Issue:** -  
+**GitHub Epic Issue:** [#9](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/9)  
 
 ##### User Stories
 
 | ID | Issue | Titulo | Story Points | Status | Sprint | Requisitos | Spec | Contract | BDD |
 |----|-------|--------|--------------|--------|--------|------------|------|----------|-----|
-| [US-006](stories/US-006_pipeline-ci-github-actions.md) | - | Pipeline CI automatizado no GitHub Actions para `frontend/` | 2 | To Do | Sprint 02 | FR12, NFR12 | - | - | - |
-| [US-007](stories/US-007_contract-asherah-db-migrations-relacionais.md) | - | Contract Nível 2, provisionamento `Asherah-DB` e migrations relacionais (`trees`, `people`, `marriages`) | 5 | To Do | Sprint 02 | FR13, FR14, BR11, BR13, NFR06, NFR07 | - | docs/contracts/supabase_tree_repository.yaml | - |
-| [US-008](stories/US-008_rls-estrito-rpc-atomica-auditoria.md) | - | Políticas RLS estritas, RPC transacional `replace_user_tree` (`SECURITY INVOKER`) e auditoria `get_advisors` | 3 | To Do | Sprint 02 | BR10, BR12, NFR07, NFR08 | - | docs/contracts/supabase_tree_repository.yaml | - |
-| [US-009](stories/US-009_supabase-tree-repository-erros-vitest.md) | - | Cliente Supabase pinado (`@supabase/supabase-js`), `SupabaseTreeRepository`, erros padronizados e testes Vitest | 5 | To Do | Sprint 02 | FR14, FR16, FR19, BR12, BR15, NFR06, NFR09, NFR11 | - | docs/contracts/supabase_tree_repository.yaml | - |
-| [US-010](stories/US-010_tela-login-supabase-auth-onboarding-migracao.md) | - | Tela de Login/Cadastro obrigatória (Supabase Auth), onboarding de conta nova, migração `LocalStorage → Nuvem` e controles de conta | 5 | To Do | Sprint 02 | FR15, FR17, FR18, FR19, BR14, BR15, NFR10 | - | docs/contracts/supabase_tree_repository.yaml | - |
+| [US-006](stories/US-006_pipeline-ci-github-actions.md) | [#10](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/10) | Pipeline CI automatizado no GitHub Actions para `frontend/` | 2 | To Do | Sprint 02 | FR12, NFR12 | - | - | - |
+| [US-007](stories/US-007_contract-asherah-db-migrations-relacionais.md) | [#11](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/11) | Contract Nível 2, provisionamento `Asherah-DB` e migrations relacionais (`trees`, `people`, `marriages`) | 5 | To Do | Sprint 02 | FR13, FR14, BR11, BR13, NFR06, NFR07 | - | docs/contracts/supabase_tree_repository.yaml | - |
+| [US-008](stories/US-008_rls-estrito-rpc-atomica-auditoria.md) | [#12](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/12) | Políticas RLS estritas, RPC transacional `replace_user_tree` (`SECURITY INVOKER`) e auditoria `get_advisors` | 3 | To Do | Sprint 02 | BR10, BR12, NFR07, NFR08 | - | docs/contracts/supabase_tree_repository.yaml | - |
+| [US-009](stories/US-009_supabase-tree-repository-erros-vitest.md) | [#13](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/13) | Cliente Supabase pinado (`@supabase/supabase-js`), `SupabaseTreeRepository`, erros padronizados e testes Vitest | 5 | To Do | Sprint 02 | FR14, FR16, FR19, BR12, BR15, NFR06, NFR09, NFR11 | - | docs/contracts/supabase_tree_repository.yaml | - |
+| [US-010](stories/US-010_tela-login-supabase-auth-onboarding-migracao.md) | [#14](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/14) | Tela de Login/Cadastro obrigatória (Supabase Auth), onboarding de conta nova, migração `LocalStorage → Nuvem` e controles de conta | 5 | To Do | Sprint 02 | FR15, FR17, FR18, FR19, BR14, BR15, NFR10 | - | docs/contracts/supabase_tree_repository.yaml | - |
 
 ---
 

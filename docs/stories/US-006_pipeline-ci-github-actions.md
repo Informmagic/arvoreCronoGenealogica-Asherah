@@ -1,8 +1,8 @@
 # User Story: [US-006] Pipeline CI automatizado no GitHub Actions para `frontend/`
 
 **Epic:** EPIC-003 — Persistência em Nuvem (Supabase Auth + Postgres/RLS) e CI Automatizado
-**GitHub Epic Issue:** -
-**GitHub US Issue:** -
+**GitHub Epic Issue:** [#9](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/9)
+**GitHub US Issue:** [#10](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/10)
 **Prioridade:** Alta
 **Story Points:** 2
 **Sprint:** Sprint 02
