@@ -181,16 +181,16 @@
 
 ## Definition of Done
 
-- [ ] Codigo implementado conforme criterios de aceitacao de `US-001` a `US-005`
-- [ ] Decisao sobre Spec governada registrada para cada US (N/A — Nível 1)
-- [ ] Decisao sobre Contract governado registrada para cada US (N/A — Nível 1)
-- [ ] Nivel ScrumAIDev registrado para cada US (Nível 1)
-- [ ] Paridade visual Figma (`copia_integral_frontend`) preservada e validada no navegador
-- [ ] Suíte de testes unitários (`vitest run`) passando com cobertura das regras críticas (`colorMix`, `timelineLayout`, `BR08`, `FR08`, `BR06`, `treeRepository`)
-- [ ] `tsc --noEmit` e `vite build` passando sem erros
-- [ ] Branches temáticas curtas (`feat/US-XXX-...`) e commits preparados sem `Co-authored-by:` de IA (Regra 2 e Regra 14)
-- [ ] Documentacao e `docs/context.md` atualizados
-- [ ] Validacao final do Product Owner
+- [x] Codigo implementado conforme criterios de aceitacao de `US-001` a `US-005`
+- [x] Decisao sobre Spec governada registrada para cada US (N/A — Nível 1)
+- [x] Decisao sobre Contract governado registrada para cada US (N/A — Nível 1)
+- [x] Nivel ScrumAIDev registrado para cada US (Nível 1)
+- [x] Paridade visual Figma (`copia_integral_frontend`) preservada e validada no navegador (com ajustes de Opção A e `ROW = 39px` aprovados pelo Product Owner)
+- [x] Suíte de testes unitários (`vitest run`) passando com cobertura das regras críticas (`colorMix`, `timelineLayout`, `BR08`, `FR08`, `BR06`, `treeRepository` — 31/31 testes)
+- [x] `tsc --noEmit` e `vite build` passando sem erros nem warnings
+- [x] Branches temáticas curtas (`feat/...`, `refactor/...`) e commits preparados sem `Co-authored-by:` de IA (Regra 2 e Regra 14)
+- [x] Documentacao, `README.md`, `docs/context.md` e `docs/retrospectives/sprint_01_retro.md` atualizados
+- [x] Validacao final do Product Owner (UI validada via capturas em `http://localhost:8443/` e encerramento autorizado)
 
 ---
 

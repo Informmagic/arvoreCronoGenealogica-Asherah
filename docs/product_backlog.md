@@ -34,9 +34,9 @@ Use `Spec`, `Contract` e `BDD` para rastrear os artefatos tecnicos quando a User
 
 | ID | Issue | Titulo | Story Points | Status | Sprint | Requisitos | Spec | Contract | BDD |
 |----|-------|--------|--------------|--------|--------|------------|------|----------|-----|
-| [US-001](stories/US-001_adocao-frontend-figma-regua-navegacao.md) | [#3](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/3) | Adoção integral do frontend Figma Make, régua sticky, navegação e massa inicial de 3 gerações | 5 | Review | Sprint 01 | FR01, FR02, FR03, FR11, NFR01, NFR02, NFR04, NFR05 | - | - | - |
-| [US-002](stories/US-002_motor-cores-ryb-segmentacao-contraste.md) | [#4](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/4) | Motor de mistura subtrativa RYB, segmentação conjugal e contraste automático | 5 | Review | Sprint 01 | FR04, BR01, BR02, BR03, BR04, BR07, NFR03 | - | - | - |
-| [US-003](stories/US-003_conectores-svg-cruzamentos-sogros-foco.md) | [#5](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/5) | Conectores SVG por união, distinção cromática em cruzamentos, sogros recolhíveis e modo foco | 5 | Review | Sprint 01 | FR07, FR08, BR05, BR08, NFR03 | - | - | - |
+| [US-001](stories/US-001_adocao-frontend-figma-regua-navegacao.md) | [#3](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/3) | Adoção integral do frontend Figma Make, régua sticky, navegação e massa inicial de 3 gerações | 5 | Done | Sprint 01 | FR01, FR02, FR03, FR11, NFR01, NFR02, NFR04, NFR05 | - | - | - |
+| [US-002](stories/US-002_motor-cores-ryb-segmentacao-contraste.md) | [#4](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/4) | Motor de mistura subtrativa RYB, segmentação conjugal e contraste automático | 5 | Done | Sprint 01 | FR04, BR01, BR02, BR03, BR04, BR07, NFR03 | - | - | - |
+| [US-003](stories/US-003_conectores-svg-cruzamentos-sogros-foco.md) | [#5](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/5) | Conectores SVG por união, distinção cromática em cruzamentos, sogros recolhíveis e modo foco | 5 | Done | Sprint 01 | FR07, FR08, BR05, BR08, NFR03 | - | - | - |
 
 ---
 
@@ -51,17 +51,17 @@ Use `Spec`, `Contract` e `BDD` para rastrear os artefatos tecnicos quando a User
 
 | ID | Issue | Titulo | Story Points | Status | Sprint | Requisitos | Spec | Contract | BDD |
 |----|-------|--------|--------------|--------|--------|------------|------|----------|-----|
-| [US-004](stories/US-004_marcos-nucleares-e-drawer-lateral.md) | [#6](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/6) | Marcos exclusivamente nucleares na barra e painel lateral (drawer) de detalhes | 3 | Review | Sprint 01 | FR05, FR06, BR06, NFR03, NFR05 | - | - | - |
-| [US-005](stories/US-005_crud-tempo-real-repository-json.md) | [#7](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/7) | Modais CRUD em tempo real, `TreeRepository` desacoplado e Importar/Exportar JSON | 5 | Review | Sprint 01 | FR09, FR10, BR09, NFR02, NFR03 | - | - | - |
+| [US-004](stories/US-004_marcos-nucleares-e-drawer-lateral.md) | [#6](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/6) | Marcos exclusivamente nucleares na barra e painel lateral (drawer) de detalhes | 3 | Done | Sprint 01 | FR05, FR06, BR06, NFR03, NFR05 | - | - | - |
+| [US-005](stories/US-005_crud-tempo-real-repository-json.md) | [#7](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/7) | Modais CRUD em tempo real, `TreeRepository` desacoplado e Importar/Exportar JSON | 5 | Done | Sprint 01 | FR09, FR10, BR09, NFR02, NFR03 | - | - | - |
 
 ---
 
 ## Roadmap Overview
 
-### Fase 1 — MVP Local-First (Atual: 23 pontos)
-- [ ] **Vertical Slice Inicial (`US-001`):** Frontend Figma Make rodando em `frontend/` com build limpo, `vitest` configurado e 3 gerações navegáveis.
-- [ ] **Motor Cromático e Linhagens (`US-002`, `US-003`):** Mistura RYB, desbotamento, contraste, `BR08` (distinção de linhas cruzadas), sogros recolhíveis e modo foco com avós/netos (genros/noras atenuados).
-- [ ] **Marcos Nucleares, CRUD e Persistência (`US-004`, `US-005`):** Restrição nuclear estrita, drawer lateral, modais com validações, `TreeRepository` e Importar/Exportar JSON.
+### Fase 1 — MVP Local-First (Concluído — Sprint 01: 23/23 pontos)
+- [x] **Vertical Slice Inicial (`US-001`):** Frontend Figma Make rodando em `frontend/` com build limpo, `vitest` configurado e 3 gerações navegáveis.
+- [x] **Motor Cromático e Linhagens (`US-002`, `US-003`):** Mistura RYB, desbotamento, contraste, `BR08` (distinção de linhas cruzadas), sogros recolhíveis e modo foco com avós/netos (genros/noras atenuados).
+- [x] **Marcos Nucleares, CRUD e Persistência (`US-004`, `US-005`):** Restrição nuclear estrita, drawer lateral, modais com validações, `TreeRepository` e Importar/Exportar JSON.
 
 ### Fase 2 — Evolução em Nuvem (LATER — fora do escopo atual)
 - [ ] Adaptador `SupabaseTreeRepository` / PostgreSQL (Aiven) + migrations em `database/`.

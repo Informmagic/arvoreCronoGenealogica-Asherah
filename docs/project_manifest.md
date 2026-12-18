@@ -6,8 +6,8 @@
 **Origem do contexto:** híbrido (`examples/figma/arvoreCronoGenealogica.zip` + Discovery/Requirements aprovados)
 **Confiança do contexto:** alta
 **Contexto processado:** sim
-**Estado operacional:** Sprint 01 planejada — `US-001` a `US-005` selecionadas (23 pts), pronta para `/scrumaidev-feature-development`
-**Última atualização:** `docs/sprints/sprint_planning_01.md`
+**Estado operacional:** Sprint 01 concluída (23/23 pts — `US-001` a `US-005`), PR aberto para `main`; pronta para planejamento da Sprint 02
+**Última atualização:** `docs/retrospectives/sprint_01_retro.md`
 
 ## GitHub Planning Defaults
 
@@ -84,8 +84,8 @@ Após o primeiro /sprint-planning de um projeto derivado, atualizar este manifes
 
 ## Estado Atual do Projeto
 
-- Sprint ativa: **Sprint 01** (`docs/sprints/sprint_planning_01.md` — `US-001` a `US-005`, 23 pts)
-- Backlog: **gerado** (`docs/product_backlog.md`)
-- Próximo passo sugerido: iniciar `/scrumaidev-feature-development` pela `US-001` (ou publicar issues no GitHub com `/scrumaidev-publish-github-planning`)
+- Sprint ativa: **nenhuma** *(Sprint 01 concluída em `docs/retrospectives/sprint_01_retro.md` — 23/23 pts)*
+- Backlog: **atualizado** (`docs/product_backlog.md` — MVP Fase 1 concluído; Fase 2 nuvem/evoluções pronta para priorização)
+- Próximo passo sugerido: revisar e fazer merge do PR da Sprint 01 no GitHub; depois planejar Sprint 02 via `/scrumaidev-scope-idea` ou `/scrumaidev-sprint-planning`
 
 > Atualize apenas ao final de cada sprint ou mudança relevante. Evite atualizações desnecessárias.
