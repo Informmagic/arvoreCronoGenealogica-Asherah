@@ -6,7 +6,7 @@
 **Prioridade:** Alta
 **Story Points:** 5
 **Sprint:** Sprint 01
-**Status:** To Do
+**Status:** Review
 **Behavior Change Esperado:** YES
 
 ---
@@ -37,16 +37,16 @@ Nenhum ponto pendente.
 
 ## Criterios de Aceitacao
 
-- [ ] **Criterio 1 (Mistura subtrativa RYB — BR01):** `mixPigmentColors(hexA, hexB)` produz resultado no quadrante **Verde** para Azul (`#2563EB`) + Amarelo (`#EAB308`), **Laranja** para Vermelho (`#DC2626`) + Amarelo (`#FACC15`) e **Roxo** para Azul (`#2563EB` ou `#0284C7`) + Vermelho (`#DC2626`), sem degradar para cinza como média RGB.
-- [ ] **Criterio 2 (Desbotamento HSL — BR02):** `fadeColor(hex)` preserva o matiz da cor individual original com saturação HSL entre `25%` e `35%` e luminosidade HSL entre `72%` e `78%`.
-- [ ] **Criterio 3 (Segmentação cronológica e recasamento — FR04, BR03):**
+- [x] **Criterio 1 (Mistura subtrativa RYB — BR01):** `mixPigmentColors(hexA, hexB)` produz resultado no quadrante **Verde** para Azul (`#2563EB`) + Amarelo (`#EAB308`), **Laranja** para Vermelho (`#DC2626`) + Amarelo (`#FACC15`) e **Roxo** para Azul (`#2563EB` ou `#0284C7`) + Vermelho (`#DC2626`), sem degradar para cinza como média RGB.
+- [x] **Criterio 2 (Desbotamento HSL — BR02):** `fadeColor(hex)` preserva o matiz da cor individual original com saturação HSL entre `25%` e `35%` e luminosidade HSL entre `72%` e `78%`.
+- [x] **Criterio 3 (Segmentação cronológica e recasamento — FR04, BR03):**
   - Solteiro: barra sólida na cor individual até óbito ou "Hoje" (ex.: Eduardo).
   - Casamento: ambos os cônjuges exibem a mesma cor misturada a partir da data do casamento com transição curta e nítida em `linear-gradient`.
   - Viuvez/separação: transição curta de volta para `fadeColor(corOriginal)` com rótulo discreto "Viuvez" ou "Separação" quando houver largura suficiente e tooltip sempre disponível (ex.: Helena em 05/08/2014; Mariana em 11/02/2020; Carlos e Beatriz em 12/03/2012).
   - Recasamento: Carlos em 10/08/2016 sai do vermelho desbotado e mistura seu **Vermelho original `#DC2626`** com o **Azul original `#2563EB`** de Clara → Roxo.
-- [ ] **Criterio 4 (Contraste automático — BR04):** `getReadableTextColor(bgHex)` calcula luminância relativa e retorna `#0F172A` sobre tons claros/amarelos/desbotados e `#FFFFFF` sobre tons médios/escuros.
-- [ ] **Criterio 5 (Sugestão de cor de filho — BR07):** `suggestColor` nunca repete a cor individual dos pais nem a dos irmãos da mesma união.
-- [ ] **Criterio 6 (Cobertura Vitest — NFR03):** Testes unitários em `frontend/src/utils/colorMix.test.ts` e `frontend/src/utils/timelineLayout.test.ts` validam todos os critérios acima com 100% de aprovação.
+- [x] **Criterio 4 (Contraste automático — BR04):** `getReadableTextColor(bgHex)` calcula luminância relativa e retorna `#0F172A` sobre tons claros/amarelos/desbotados e `#FFFFFF` sobre tons médios/escuros.
+- [x] **Criterio 5 (Sugestão de cor de filho — BR07):** `suggestColor` nunca repete a cor individual dos pais nem a dos irmãos da mesma união.
+- [x] **Criterio 6 (Cobertura Vitest — NFR03):** Testes unitários em `frontend/src/utils/colorMix.test.ts` e `frontend/src/utils/timelineLayout.test.ts` validam todos os critérios acima com 100% de aprovação.
 
 ---
 
@@ -126,7 +126,7 @@ Base visual em `examples/figma/arvoreCronoGenealogica.zip`.
 
 ## Tasks (Breakdown)
 
-*A detalhar no `/scrumaidev-sprint-planning` e em `docs/tasks/breakdown_US-002.md`.*
+Detalhado e concluído em [breakdown_US-002.md](../tasks/breakdown_US-002.md).
 
 ---
 
