@@ -6,8 +6,8 @@
 **Origem do contexto:** híbrido (`examples/figma/arvoreCronoGenealogica.zip` + Discovery/Requirements aprovados)
 **Confiança do contexto:** alta
 **Contexto processado:** sim
-**Estado operacional:** Sprint 02 planejada (`US-006` a `US-010` — 20 pts, Trilha A Supabase Auth + Postgres/RLS + CI), pronta para `/scrumaidev-publish-github-planning` e `/scrumaidev-feature-development`
-**Última atualização:** `docs/sprints/sprint_planning_02.md`
+**Estado operacional:** Sprint 02 concluída (20/20 pts — `US-006` a `US-010`, Supabase `Asherah-DB` + Auth obrigatório + RLS + Contract Nível 2 + CI GitHub Actions), pronta para Sprint 03
+**Última atualização:** `docs/retrospectives/sprint_02_retro.md`
 
 ## GitHub Planning Defaults
 
@@ -84,8 +84,8 @@ Após o primeiro /sprint-planning de um projeto derivado, atualizar este manifes
 
 ## Estado Atual do Projeto
 
-- Sprint ativa: **Sprint 02** (`docs/sprints/sprint_planning_02.md` — `US-006` a `US-010`, 20 pts, Nível 2)
-- Backlog: **atualizado** (`docs/product_backlog.md` — Fase 1 concluída; Fase 2 `EPIC-003` em Sprint 02)
-- Próximo passo sugerido: publicar `EPIC-003`, `US-006..US-010` e Milestone `Sprint: Sprint 02` via `/scrumaidev-publish-github-planning` e iniciar `/scrumaidev-feature-development` pela `US-006`
+- Sprint ativa: **nenhuma** *(Sprint 02 concluída em `docs/retrospectives/sprint_02_retro.md` — 20/20 pts; 43 pts acumulados em 2 sprints)*
+- Backlog: **atualizado** (`docs/product_backlog.md` — Fases 1 e 2 concluídas; Fase 3 pronta para priorização)
+- Próximo passo sugerido: iniciar planejamento da Sprint 03 via `/scrumaidev-scope-idea` ou `/scrumaidev-sprint-planning` (ex.: multi-árvores, exportação visual PNG/SVG/PDF ou deploy HTTPS)
 
 > Atualize apenas ao final de cada sprint ou mudança relevante. Evite atualizações desnecessárias.

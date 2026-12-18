@@ -67,11 +67,11 @@ Use `Spec`, `Contract` e `BDD` para rastrear os artefatos tecnicos quando a User
 
 | ID | Issue | Titulo | Story Points | Status | Sprint | Requisitos | Spec | Contract | BDD |
 |----|-------|--------|--------------|--------|--------|------------|------|----------|-----|
-| [US-006](stories/US-006_pipeline-ci-github-actions.md) | [#10](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/10) | Pipeline CI automatizado no GitHub Actions para `frontend/` | 2 | Review | Sprint 02 | FR12, NFR12 | - | - | - |
-| [US-007](stories/US-007_contract-asherah-db-migrations-relacionais.md) | [#11](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/11) | Contract Nível 2, provisionamento `Asherah-DB` e migrations relacionais (`trees`, `people`, `marriages`) | 5 | Review | Sprint 02 | FR13, FR14, BR11, BR13, NFR06, NFR07 | - | docs/contracts/supabase_tree_repository.yaml | - |
-| [US-008](stories/US-008_rls-estrito-rpc-atomica-auditoria.md) | [#12](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/12) | Políticas RLS estritas, RPC transacional `replace_user_tree` (`SECURITY INVOKER`) e auditoria `get_advisors` | 3 | Review | Sprint 02 | BR10, BR12, NFR07, NFR08 | - | docs/contracts/supabase_tree_repository.yaml | - |
-| [US-009](stories/US-009_supabase-tree-repository-erros-vitest.md) | [#13](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/13) | Cliente Supabase pinado (`@supabase/supabase-js`), `SupabaseTreeRepository`, erros padronizados e testes Vitest | 5 | Review | Sprint 02 | FR14, FR16, FR19, BR12, BR15, NFR06, NFR09, NFR11 | - | docs/contracts/supabase_tree_repository.yaml | - |
-| [US-010](stories/US-010_tela-login-supabase-auth-onboarding-migracao.md) | [#14](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/14) | Tela de Login/Cadastro obrigatória (Supabase Auth), onboarding de conta nova, migração `LocalStorage → Nuvem` e controles de conta | 5 | Review | Sprint 02 | FR15, FR17, FR18, FR19, BR14, BR15, NFR10 | - | docs/contracts/supabase_tree_repository.yaml | - |
+| [US-006](stories/US-006_pipeline-ci-github-actions.md) | [#10](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/10) | Pipeline CI automatizado no GitHub Actions para `frontend/` | 2 | Done | Sprint 02 | FR12, NFR12 | - | - | - |
+| [US-007](stories/US-007_contract-asherah-db-migrations-relacionais.md) | [#11](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/11) | Contract Nível 2, provisionamento `Asherah-DB` e migrations relacionais (`trees`, `people`, `marriages`) | 5 | Done | Sprint 02 | FR13, FR14, BR11, BR13, NFR06, NFR07 | - | docs/contracts/supabase_tree_repository.yaml | - |
+| [US-008](stories/US-008_rls-estrito-rpc-atomica-auditoria.md) | [#12](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/12) | Políticas RLS estritas, RPC transacional `replace_user_tree` (`SECURITY INVOKER`) e auditoria `get_advisors` | 3 | Done | Sprint 02 | BR10, BR12, NFR07, NFR08 | - | docs/contracts/supabase_tree_repository.yaml | - |
+| [US-009](stories/US-009_supabase-tree-repository-erros-vitest.md) | [#13](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/13) | Cliente Supabase pinado (`@supabase/supabase-js`), `SupabaseTreeRepository`, erros padronizados e testes Vitest | 5 | Done | Sprint 02 | FR14, FR16, FR19, BR12, BR15, NFR06, NFR09, NFR11 | - | docs/contracts/supabase_tree_repository.yaml | - |
+| [US-010](stories/US-010_tela-login-supabase-auth-onboarding-migracao.md) | [#14](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/14) | Tela de Login/Cadastro obrigatória (Supabase Auth), onboarding de conta nova, migração `LocalStorage → Nuvem` e controles de conta | 5 | Done | Sprint 02 | FR15, FR17, FR18, FR19, BR14, BR15, NFR10 | - | docs/contracts/supabase_tree_repository.yaml | - |
 
 ---
 
@@ -82,10 +82,10 @@ Use `Spec`, `Contract` e `BDD` para rastrear os artefatos tecnicos quando a User
 - [x] **Motor Cromático e Linhagens (`US-002`, `US-003`):** Mistura RYB, desbotamento, contraste, `BR08` (distinção de linhas cruzadas), sogros recolhíveis e modo foco com avós/netos (genros/noras atenuados).
 - [x] **Marcos Nucleares, CRUD e Persistência (`US-004`, `US-005`):** Restrição nuclear estrita, drawer lateral, modais com validações, `TreeRepository` e Importar/Exportar JSON.
 
-### Fase 2 — Nuvem Segura (Supabase Auth + Postgres/RLS) e CI (Sprint 02: 20 pontos)
-- [ ] **CI Automatizado (`US-006`):** GitHub Actions validando `typecheck`, `vitest run` e `vite build`.
-- [ ] **Banco `Asherah-DB`, RLS e Contract Nível 2 (`US-007`, `US-008`):** `trees`, `people`, `marriages`, RLS estrito anti-BOLA/IDOR, RPC `replace_user_tree` (`SECURITY INVOKER`) e auditoria `get_advisors`.
-- [ ] **Adaptador Nuvem e Login Obrigatório (`US-009`, `US-010`):** `@supabase/supabase-js` pinado, `SupabaseTreeRepository`, tela de Login/Cadastro obrigatória, onboarding e migração segura `LocalStorage → Nuvem`.
+### Fase 2 — Nuvem Segura (Supabase Auth + Postgres/RLS) e CI (Concluído — Sprint 02: 20/20 pontos)
+- [x] **CI Automatizado (`US-006`):** GitHub Actions validando `typecheck`, `vitest run` e `vite build`.
+- [x] **Banco `Asherah-DB`, RLS e Contract Nível 2 (`US-007`, `US-008`):** `trees`, `people`, `marriages`, RLS estrito anti-BOLA/IDOR, RPC `replace_user_tree` (`SECURITY INVOKER`) e auditoria `get_advisors`.
+- [x] **Adaptador Nuvem e Login Obrigatório (`US-009`, `US-010`):** `@supabase/supabase-js` pinado, `SupabaseTreeRepository`, tela de Login/Cadastro obrigatória, onboarding e migração segura `LocalStorage → Nuvem`.
 
 ### Fase 3 — Evoluções Futuras (LATER)
 - [ ] Seletor de múltiplas árvores por conta e compartilhamento colaborativo/somente leitura por convite.

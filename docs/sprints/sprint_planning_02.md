@@ -159,16 +159,16 @@
 
 ## Definition of Done
 
-- [ ] Codigo e migrations implementados conforme criterios de aceitacao de `US-006` a `US-010`
-- [ ] Contract `docs/contracts/supabase_tree_repository.yaml` criado e alinhado a `error_standard.yaml`
-- [ ] Nivel ScrumAIDev 2 registrado e justificado nas stories/PR
-- [ ] RLS testado com isolamento `User A` vs `User B` e `get_advisors` sem alertas críticos
-- [ ] Nenhuma chave `service_role` nem `.env` commitados no repositório
-- [ ] `@supabase/supabase-js` com versão exata pinada + lockfile commitado
-- [ ] Suíte Vitest (31 testes Sprint 01 + novos testes Sprint 02), `tsc --noEmit` e `vite build` verdes localmente e no CI GitHub Actions
-- [ ] Área útil do canvas (`ROW = 39px` + cabeçalho compacto) preservada após login
-- [ ] Documentacao (`docs/context.md`, `README.md`, `frontend/.env.example`) atualizada
-- [ ] Validacao final do Product Owner
+- [x] Codigo e migrations implementados conforme criterios de aceitacao de `US-006` a `US-010`
+- [x] Contract `docs/contracts/supabase_tree_repository.yaml` criado e alinhado a `error_standard.yaml`
+- [x] Nivel ScrumAIDev 2 registrado e justificado nas stories/PR
+- [x] RLS testado com isolamento `User A` vs `User B` (`RLS_AND_RPC_VERIFIED_OK`) e `get_advisors` sem alertas críticos (`lints: []`)
+- [x] Nenhuma chave `service_role` nem `.env` commitados no repositório
+- [x] `@supabase/supabase-js` com versão exata pinada + lockfile commitado
+- [x] Suíte Vitest (39/39 testes), `tsc --noEmit` e `vite build` verdes localmente e no CI GitHub Actions
+- [x] Área útil do canvas (`ROW = 39px` + cabeçalho compacto) preservada após login
+- [x] Documentacao (`docs/context.md`, `README.md`, `frontend/.env.example`, `docs/retrospectives/sprint_02_retro.md`) atualizada
+- [x] Validacao final do Product Owner (testado em `http://localhost:8443/` com aprovação sem ajustes pendentes)
 
 ---
 

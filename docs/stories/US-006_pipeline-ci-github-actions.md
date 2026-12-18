@@ -6,7 +6,7 @@
 **Prioridade:** Alta
 **Story Points:** 2
 **Sprint:** Sprint 02
-**Status:** Review
+**Status:** Done
 **Behavior Change Esperado:** NO
 
 ---
