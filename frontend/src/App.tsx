@@ -216,25 +216,29 @@ export default function App() {
   }
   return <div className="flex min-h-dvh flex-col bg-[#f3f7f5] text-[#18352b] lg:h-dvh">
     <header className="sticky top-0 z-40 shrink-0 border-b border-[#dce7e3] bg-white">
-      <div className="mx-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 px-3 py-2 sm:px-4">
-        <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1">
-          <div className="grid size-8 shrink-0 place-items-center rounded-lg bg-[#14634e] text-white"><Icon name="tree" width={18} height={18} /></div>
-          <div className="flex flex-wrap items-baseline gap-x-2">
+      <div className="mx-auto flex flex-col gap-1.5 px-3 py-2 sm:px-4">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5">
+          <div className="flex items-center gap-2.5">
+            <div className="grid size-8 shrink-0 place-items-center rounded-lg bg-[#14634e] text-white"><Icon name="tree" width={18} height={18} /></div>
             <h1 className="text-sm font-bold leading-tight tracking-tight text-[#142e26] sm:text-base">Árvore Crono-Genealógica - Asherah</h1>
-            <span className="font-display text-sm font-semibold text-[#14634e] sm:text-base">· {example ? 'Família Nogueira' : 'Minha árvore familiar'}</span>
           </div>
-          <div className="hidden flex-wrap items-center gap-1.5 lg:flex" aria-label="Indicadores">
+          <span className="font-display text-base font-semibold tracking-tight text-[#14634e] sm:text-lg">{example ? 'Família Nogueira' : 'Minha árvore familiar'}</span>
+          <div className="flex flex-wrap items-center gap-2" aria-label="Indicadores">
             <StatPill icon="people" value={data.people.length} label="pessoas" tone="bg-[#e4f2eb] text-[#17654e]" />
             <StatPill icon="rings" value={data.marriages.length} label="casamentos" tone="bg-[#f0eafa] text-[#684399]" />
             <StatPill icon="calendar" value={`${firstYear} – ${lastYear}`} tone="bg-[#f8efdc] text-[#805018]" />
           </div>
         </div>
-        <div className="flex flex-wrap items-center gap-1.5">
-          <input type="file" ref={file} accept="application/json,.json" hidden onChange={e => { const selectedFile = e.target.files?.[0]; if (selectedFile) setEditor({ type: 'import', file: selectedFile }); e.target.value = '' }} />
-          <button className={compactButton} onClick={() => file.current?.click()}><Icon name="upload" width={15} height={15} /> Importar JSON</button>
-          <button className={compactButton} onClick={exportTree}><Icon name="download" width={15} height={15} /> Exportar JSON</button>
-          <button className={compactButton} onClick={() => setEditor({ type: 'marriage' })}><Icon name="rings" width={16} height={16} /> Registrar casamento</button>
-          <button className={compactPrimary} onClick={() => setEditor({ type: 'person' })}><Icon name="plus" width={16} height={16} /> Adicionar pessoa</button>
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#edf3f0] pt-1.5">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <input type="file" ref={file} accept="application/json,.json" hidden onChange={e => { const selectedFile = e.target.files?.[0]; if (selectedFile) setEditor({ type: 'import', file: selectedFile }); e.target.value = '' }} />
+            <button className={compactButton} onClick={() => file.current?.click()}><Icon name="upload" width={15} height={15} /> Importar JSON</button>
+            <button className={compactButton} onClick={exportTree}><Icon name="download" width={15} height={15} /> Exportar JSON</button>
+          </div>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <button className={compactButton} onClick={() => setEditor({ type: 'marriage' })}><Icon name="rings" width={16} height={16} /> Registrar casamento</button>
+            <button className={compactPrimary} onClick={() => setEditor({ type: 'person' })}><Icon name="plus" width={16} height={16} /> Adicionar pessoa</button>
+          </div>
         </div>
       </div>
     </header>
