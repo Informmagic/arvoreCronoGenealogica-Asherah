@@ -6,7 +6,7 @@
 **Prioridade:** Alta
 **Story Points:** 3
 **Sprint:** Sprint 01
-**Status:** To Do
+**Status:** Review
 **Behavior Change Esperado:** YES
 
 ---
@@ -37,17 +37,17 @@ Nenhum ponto pendente.
 
 ## Criterios de Aceitacao
 
-- [ ] **Criterio 1 (Restrição estrita de marcos nucleares — BR06):** Dentro da barra de uma pessoa, são exibidos **exclusivamente** eventos ocorridos durante seu tempo de vida pertencentes ao núcleo imediato:
+- [x] **Criterio 1 (Restrição estrita de marcos nucleares — BR06):** Dentro da barra de uma pessoa, são exibidos **exclusivamente** eventos ocorridos durante seu tempo de vida pertencentes ao núcleo imediato:
   - casamento próprio (ícone de anéis),
   - separação/divórcio (elo rompido) ou viuvez/óbito do cônjuge (cruz discreta + indicação),
   - nascimento de filho(a),
   - falecimento de pai, mãe, cônjuge ou filho(a),
   - óbito próprio (fechamento da barra).
   Eventos de avós, tios, irmãos, primos e netos **nunca** aparecem na barra.
-- [ ] **Criterio 2 (Pins clicáveis com tooltip — FR05):** Cada marco interno possui ícone minimalista clicável com tooltip mostrando data (`DD/MM/AAAA`) e descrição clara em `pt-BR`.
-- [ ] **Criterio 3 (Drawer lateral direito — FR06):** Clicar na barra ou em um pin abre o painel lateral direito exibindo dados da pessoa, linha do tempo vertical completa de seus eventos nucleares (destacando o evento clicado quando aplicável), opção de edição e ações rápidas (`Adicionar filho(a)`, `Registrar casamento`, `Registrar separação`, `Editar`, `Excluir`).
-- [ ] **Criterio 4 (Acessibilidade — NFR05):** O drawer pode ser aberto e fechado por teclado (`Escape` / botão fechar) com retorno de foco consistente e sem depender exclusivamente de hover.
-- [ ] **Criterio 5 (Cobertura Vitest — NFR03):** Testes unitários em `timelineLayout.test.ts` validam `personHistory()` para todas as gerações da família-exemplo, comprovando inclusão dos marcos nucleares e exclusão estrita de avós, tios, irmãos, primos e netos.
+- [x] **Criterio 2 (Pins clicáveis com tooltip — FR05):** Cada marco interno possui ícone minimalista clicável com tooltip mostrando data (`DD/MM/AAAA`) e descrição clara em `pt-BR`.
+- [x] **Criterio 3 (Drawer lateral direito — FR06):** Clicar na barra ou em um pin abre o painel lateral direito exibindo dados da pessoa, linha do tempo vertical completa de seus eventos nucleares (destacando o evento clicado quando aplicável), opção de edição e ações rápidas (`Adicionar filho(a)`, `Registrar casamento`, `Registrar separação`, `Editar`, `Excluir`).
+- [x] **Criterio 4 (Acessibilidade — NFR05):** O drawer pode ser aberto e fechado por teclado (`Escape` / botão fechar) com retorno de foco consistente e sem depender exclusivamente de hover.
+- [x] **Criterio 5 (Cobertura Vitest — NFR03):** Testes unitários em `timelineLayout.test.ts` validam `personHistory()` para todas as gerações da família-exemplo, comprovando inclusão dos marcos nucleares e exclusão estrita de avós, tios, irmãos, primos e netos.
 
 ---
 
@@ -124,7 +124,7 @@ Base visual em `examples/figma/arvoreCronoGenealogica.zip`.
 
 ## Tasks (Breakdown)
 
-*A detalhar no `/scrumaidev-sprint-planning` e em `docs/tasks/breakdown_US-004.md`.*
+Detalhado e concluído em [breakdown_US-004.md](../tasks/breakdown_US-004.md).
 
 ---
 
