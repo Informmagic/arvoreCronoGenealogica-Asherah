@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { seed } from '../services/treeRepository'
-import { formatDate, makeLayout, yearOf } from './timelineLayout'
+import { formatDate, makeLayout, ROW, yearOf } from './timelineLayout'
 
 describe('US-001 — Formatação pt-BR, massa inicial (3 gerações) e régua cronológica', () => {
+  it('usa altura compacta de linha ROW = 39px conforme decisão de layout', () => {
+    expect(ROW).toBe(39)
+  })
   it('formata datas ISO (YYYY-MM-DD) para DD/MM/AAAA', () => {
     expect(formatDate('1932-03-12')).toBe('12/03/1932')
     expect(formatDate('2014-08-05')).toBe('05/08/2014')

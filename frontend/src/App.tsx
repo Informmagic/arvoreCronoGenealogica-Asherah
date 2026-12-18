@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
 import Icon, { type IconName } from './components/Icons'
-import { button, EditorPanel, eventIcon, initials, PersonDrawer, primary, type Editor } from './components/TreePanels'
+import { EditorPanel, eventIcon, initials, PersonDrawer, type Editor } from './components/TreePanels'
 import { LocalStorageRepository, seed, spouseIds, type Person, type TreeData, type TreeRepository } from './services/treeRepository'
 import { getReadableTextColor } from './utils/colorMix'
 import { formatDate, lineage, localToday, makeLayout, marriageColor, personHistory, ROW, GROUP, RULER, yearOf } from './utils/timelineLayout'
@@ -12,11 +12,14 @@ const keyItems: { name: string; icon?: IconName; swatch?: string }[] = [
   { name: 'Cor herdada', swatch: 'border-l-[5px] border-[#188055] bg-[#d9efe4]' }, { name: 'Em vida', swatch: 'border-r-2 border-dashed border-[#50665d] bg-[#e3ece8]' },
 ]
 
-function Stat({ icon, value, label, tone }: { icon: IconName; value: string | number; label: string; tone: string }) {
-  return <div className="flex min-w-0 flex-1 items-center gap-3 rounded-xl border border-[#dfe8e5] bg-white px-3 py-3 sm:px-4">
-    <span className={`grid size-10 shrink-0 place-items-center rounded-lg ${tone}`}><Icon name={icon} /></span>
-    <div className="min-w-0"><p className="text-xl leading-tight font-bold tracking-tight tabular-nums text-[#172e28]">{value}</p><p className="mt-0.5 text-sm leading-tight text-[#4b625b]">{label}</p></div>
-  </div>
+const compactButton = 'inline-flex min-h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-[#dce5e4] bg-white px-2.5 text-xs sm:text-sm font-semibold text-[#263d39] hover:border-[#9abbb1] hover:bg-[#f3f9f6] focus-visible:outline-[#16644f] disabled:cursor-not-allowed disabled:opacity-60'
+const compactPrimary = 'inline-flex min-h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-[#14634e] px-3 text-xs sm:text-sm font-semibold text-white hover:bg-[#0e4e3d] focus-visible:outline-[#14634e] disabled:cursor-not-allowed disabled:opacity-60'
+
+function StatPill({ icon, value, label, tone }: { icon: IconName; value: string | number; label?: string; tone: string }) {
+  return <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold tabular-nums ${tone}`} title={label ? `${value} ${label}` : String(value)}>
+    <Icon name={icon} width={13} height={13} className="shrink-0" />
+    <span>{value}{label ? ` ${label}` : ''}</span>
+  </span>
 }
 
 function LifeBar({ person, data, x, today, open, marriageColors }: { person: Person; data: TreeData; x: (date: string) => number; today: string; open: (event?: string) => void; marriageColors: Map<string, string> }) {
@@ -26,7 +29,7 @@ function LifeBar({ person, data, x, today, open, marriageColors }: { person: Per
   const parentColor = parents ? (marriageColors.get(parents.id) ?? marriageColor(parents, data.people)) : undefined
   const marks = events.map(event => ({ ...event, position: x(event.date) - start })).filter(event => event.position >= 0 && event.position <= width)
   const firstStop = Math.min(width, segments[1] ? x(segments[1].date) - start : width, marks[0] ? marks[0].position - 12 : width)
-  const inside = firstStop > person.name.length * 7.5 + 25
+  const inside = firstStop > person.name.length * 7.2 + 24
   const stops = [segments[0].color + ' 0px']
   for (let i = 1; i < segments.length; i++) {
     const point = x(segments[i].date) - start
@@ -36,27 +39,27 @@ function LifeBar({ person, data, x, today, open, marriageColors }: { person: Per
   }
   const barBackground = stops.length > 1 ? `linear-gradient(to right, ${stops.join(', ')})` : person.color
   const barTitle = `${person.name} · ${formatDate(person.birth)} – ${person.death ? formatDate(person.death) : 'Em vida'}`
-  return <div className="absolute top-0 h-11" style={{ left: `calc(var(--labels) + ${start}px)`, width: Math.max(2, width) }}>
-    <div aria-hidden="true" className={`absolute inset-x-0 top-[8px] h-7 rounded-l-[5px] ${person.death ? 'rounded-r-[4px] border-r-2 border-solid border-r-[#172e28]/65' : 'border-r-2 border-dashed border-r-[#213e38]/80'}`} style={{ background: barBackground, backgroundOrigin: 'border-box', borderLeft: `${parents ? 7 : 2}px solid ${parentColor ?? '#52645f'}` }}>
-      {inside && <span className="absolute top-1/2 left-2 -translate-y-1/2 whitespace-nowrap text-sm font-semibold" style={{ color: getReadableTextColor(person.color) }}>{person.name}</span>}
+  return <div className="absolute top-0" style={{ left: `calc(var(--labels) + ${start}px)`, width: Math.max(2, width), height: ROW }}>
+    <div aria-hidden="true" className={`absolute inset-x-0 top-[6px] h-[27px] rounded-l-[5px] ${person.death ? 'rounded-r-[4px] border-r-2 border-solid border-r-[#172e28]/65' : 'border-r-2 border-dashed border-r-[#213e38]/80'}`} style={{ background: barBackground, backgroundOrigin: 'border-box', borderLeft: `${parents ? 7 : 2}px solid ${parentColor ?? '#52645f'}` }}>
+      {inside && <span className="absolute top-1/2 left-2 -translate-y-1/2 whitespace-nowrap text-[13px] font-semibold" style={{ color: getReadableTextColor(person.color) }}>{person.name}</span>}
     </div>
-    <button className={`absolute top-0 left-0 z-10 h-11 rounded-sm text-left focus-visible:outline-[#123b30] ${inside ? 'w-full' : 'w-max min-w-full'}`} title={barTitle} aria-label={`Abrir ficha de ${barTitle}`} onClick={() => open()}>
-      {!inside && <span className="block pl-2.5 text-sm leading-tight font-semibold text-[#17342b]" style={{ marginLeft: width }}><span className="block whitespace-nowrap">{person.name}</span><span className="block whitespace-nowrap font-normal text-[#4b625b]">({formatDate(person.birth)} – {person.death ? formatDate(person.death) : 'em vida'})</span></span>}
+    <button className={`absolute top-0 left-0 z-10 flex h-full items-center rounded-sm text-left focus-visible:outline-[#123b30] ${inside ? 'w-full' : 'w-max min-w-full'}`} title={barTitle} aria-label={`Abrir ficha de ${barTitle}`} onClick={() => open()}>
+      {!inside && <span className="block pl-2 text-xs leading-[1.15] font-semibold text-[#17342b]" style={{ marginLeft: width }}><span className="block whitespace-nowrap">{person.name}</span><span className="block whitespace-nowrap font-normal text-[#4b625b]">({formatDate(person.birth)} – {person.death ? formatDate(person.death) : 'em vida'})</span></span>}
     </button>
     {marks.map((event, i) => {
       const before = i ? event.position - marks[i - 1].position : 50
       const after = i < marks.length - 1 ? marks[i + 1].position - event.position : 50
       const dense = Math.min(before, after) < 19
-      const targetWidth = Math.max(9, Math.min(44, before, after))
+      const targetWidth = Math.max(9, Math.min(40, before, after))
       const exact = `${formatDate(event.date)} · ${event.label}`
       const short = event.type === 'viuvez' ? 'Viuvez' : event.type === 'separacao' ? 'Separação' : ''
       const nextSegment = segments.find(s => x(s.date) - start > event.position + .1)
-      const canLabel = short && !dense && Math.min(width - event.position, after === 50 && i === marks.length - 1 ? Infinity : after, nextSegment ? x(nextSegment.date) - start - event.position : Infinity) > short.length * 7.5 + 23
-      return <button key={event.id} type="button" onClick={() => open(event.id)} aria-label={exact} title={exact} className="group/mark absolute top-0 z-[11] grid h-11 -translate-x-1/2 place-items-center rounded-sm focus-visible:z-[18] focus-visible:outline-[#17342b]" style={{ left: event.position, width: targetWidth }}>
-        <span className={`pointer-events-none grid size-[17px] shrink-0 place-items-center rounded-full border border-white/60 bg-[#173d34] text-white shadow-sm group-hover/mark:bg-[#081f19] group-focus-visible/mark:bg-[#081f19] ${dense ? i % 2 === 0 ? '-translate-y-[6px]' : 'translate-y-[6px]' : ''}`}>
-          <Icon name={eventIcon[event.type]} width={12} height={12} strokeWidth={1.9} />
+      const canLabel = short && !dense && Math.min(width - event.position, after === 50 && i === marks.length - 1 ? Infinity : after, nextSegment ? x(nextSegment.date) - start - event.position : Infinity) > short.length * 7.2 + 22
+      return <button key={event.id} type="button" onClick={() => open(event.id)} aria-label={exact} title={exact} className="group/mark absolute top-0 z-[11] grid h-full -translate-x-1/2 place-items-center rounded-sm focus-visible:z-[18] focus-visible:outline-[#17342b]" style={{ left: event.position, width: targetWidth }}>
+        <span className={`pointer-events-none grid size-[16px] shrink-0 place-items-center rounded-full border border-white/60 bg-[#173d34] text-white shadow-sm group-hover/mark:bg-[#081f19] group-focus-visible/mark:bg-[#081f19] ${dense ? i % 2 === 0 ? '-translate-y-[5px]' : 'translate-y-[5px]' : ''}`}>
+          <Icon name={eventIcon[event.type]} width={11} height={11} strokeWidth={1.9} />
         </span>
-        {canLabel && <span className="pointer-events-none absolute top-1/2 left-[calc(50%+11px)] -translate-y-1/2 rounded-sm bg-[#f6faf8] px-1 text-sm font-semibold whitespace-nowrap text-[#214c3f]">{short}</span>}
+        {canLabel && <span className="pointer-events-none absolute top-1/2 left-[calc(50%+10px)] -translate-y-1/2 rounded-sm bg-[#f6faf8] px-1 text-xs font-semibold whitespace-nowrap text-[#214c3f]">{short}</span>}
       </button>
     })}
   </div>
@@ -97,32 +100,35 @@ function Timeline({ data, today, selected, open, onMarriageColors }: { data: Tre
     grab.current = { id: e.pointerId, x: e.clientX, y: e.clientY, left: el.scrollLeft, top: el.scrollTop }
     el.setPointerCapture(e.pointerId); setDragging(true)
   }
-  const plotHeight = Math.max(layout.height + 20, 500)
-  return <section aria-label="Linha do tempo genealógica" className="flex min-h-[398px] min-w-0 flex-1 flex-col overflow-hidden rounded-2xl border border-[#dbe6e2] bg-white shadow-[0_3px_12px_#17382a08]">
-    <header className="flex flex-wrap items-center justify-between gap-2 border-b border-[#dfe8e5] px-3 py-2.5 md:px-4">
-      <div className="flex items-center gap-2.5"><span className="grid size-9 place-items-center rounded-lg bg-[#eaf4ef] text-[#15634f]"><Icon name="timeline" width={18} height={18} /></span><div><h2 className="text-base font-bold leading-tight text-[#18352b]">Linha do tempo</h2><p className="mt-0.5 text-sm text-[#4b625b]">Trajetórias e vínculos familiares</p></div></div>
-      <div className="flex flex-wrap items-center gap-2">
-        <div aria-label="Zoom da linha do tempo" className="flex flex-wrap gap-0.5 rounded-lg border border-[#dfe8e5] bg-[#f0f5f3] p-[3px]">
-          {zoomOptions.map(item => <button key={item.value} type="button" className={`flex min-h-11 items-center gap-1.5 rounded-md px-2.5 text-sm font-semibold ${zoom === item.value ? 'bg-white text-[#125440] shadow-[0_1px_3px_#17382a26]' : 'text-[#4b625b] hover:bg-white'}`} onClick={() => changeZoom(item.value)} aria-pressed={zoom === item.value}>{item.value === 0 && <Icon name="fit" width={15} height={15} />}{item.title}</button>)}
+  const plotHeight = Math.max(layout.height + 16, 460)
+  return <section aria-label="Linha do tempo genealógica" className="flex min-h-[380px] min-w-0 flex-1 flex-col overflow-hidden rounded-xl border border-[#dbe6e2] bg-white shadow-[0_2px_10px_#17382a08]">
+    <header className="flex flex-wrap items-center justify-between gap-2 border-b border-[#dfe8e5] px-3 py-1.5">
+      <div className="flex flex-wrap items-center gap-1.5">
+        <div aria-label="Zoom da linha do tempo" className="flex flex-wrap gap-0.5 rounded-lg border border-[#dfe8e5] bg-[#f0f5f3] p-[2px]">
+          {zoomOptions.map(item => <button key={item.value} type="button" className={`flex min-h-8 items-center gap-1 rounded-md px-2.5 text-xs sm:text-sm font-semibold ${zoom === item.value ? 'bg-white text-[#125440] shadow-[0_1px_3px_#17382a26]' : 'text-[#4b625b] hover:bg-white'}`} onClick={() => changeZoom(item.value)} aria-pressed={zoom === item.value}>{item.value === 0 && <Icon name="fit" width={14} height={14} />}{item.title}</button>)}
         </div>
-        <button type="button" title="Arrastar para navegar" aria-label="Arrastar para navegar" aria-pressed={drag} className={`${button} !px-2.5 ${drag ? '!bg-[#e4f2eb] !text-[#125440]' : ''}`} onClick={() => setDrag(!drag)}><Icon name="drag" width={18} height={18} /></button>
-        <button type="button" aria-expanded={legend} className={`${button} ${legend ? '!bg-[#e4f2eb]' : ''}`} onClick={() => setLegend(!legend)}><Icon name="layers" width={17} height={17} /> Casais</button>
+        <button type="button" title="Arrastar para navegar" aria-label="Arrastar para navegar" aria-pressed={drag} className={`${compactButton} !min-h-8 !px-2 ${drag ? '!bg-[#e4f2eb] !text-[#125440]' : ''}`} onClick={() => setDrag(!drag)}><Icon name="drag" width={16} height={16} /></button>
+        <button type="button" aria-expanded={legend} className={`${compactButton} !min-h-8 ${legend ? '!bg-[#e4f2eb]' : ''}`} onClick={() => setLegend(!legend)}><Icon name="layers" width={15} height={15} /> Casais</button>
+      </div>
+      <div className="flex items-center gap-3 text-xs text-[#4b625b]">
+        {focus && <button type="button" onClick={() => { setFocus(undefined); setHover(undefined) }} className="inline-flex min-h-8 items-center gap-1 rounded-md bg-[#e4f2eb] px-2.5 text-xs font-semibold text-[#14634e] hover:bg-[#d4ebe0]"><Icon name="close" width={13} height={13} /> Limpar foco</button>}
+        <span className="hidden items-center gap-1.5 md:inline-flex"><Icon name="info" width={14} height={14} /> Clique em uma barra para abrir a ficha</span>
       </div>
     </header>
-    {legend && <div className="flex flex-wrap gap-x-5 gap-y-2 border-b border-[#dfe8e5] bg-[#f7faf9] px-4 py-3 text-sm text-[#36534b]">
+    {legend && <div className="flex flex-wrap gap-x-4 gap-y-1.5 border-b border-[#dfe8e5] bg-[#f7faf9] px-3 py-2 text-xs sm:text-sm text-[#36534b]">
       <span className="font-bold">Cores dos casais</span>
       {data.marriages.map(m => <span key={m.id} className="inline-flex items-center gap-1.5"><i className="size-3 shrink-0 rounded" style={{ background: layout.marriageColors.get(m.id) ?? marriageColor(m, data.people) }} />{spouseIds(m).map(id => data.people.find(p => p.id === id)?.name.split(' ')[0]).join(' + ')}</span>)}
       {!data.marriages.length && <span>Nenhum casamento registrado.</span>}
     </div>}
-    <div ref={scroll} role="region" aria-label="Canvas cronológico rolável" tabIndex={0} className={`relative min-h-[262px] flex-1 overflow-auto bg-[#F8FAFC] [scrollbar-color:#a9bcb5_#edf3f0] focus-visible:outline-[#14634e] focus-visible:outline-offset-[-2px] max-lg:h-[58dvh] max-lg:flex-none ${drag ? 'touch-none select-none' : ''} ${dragging ? 'cursor-grabbing' : drag ? 'cursor-grab' : ''}`}
+    <div ref={scroll} role="region" aria-label="Canvas cronológico rolável" tabIndex={0} className={`relative min-h-[262px] flex-1 overflow-auto bg-[#F8FAFC] [scrollbar-color:#a9bcb5_#edf3f0] focus-visible:outline-[#14634e] focus-visible:outline-offset-[-2px] max-lg:h-[68dvh] max-lg:flex-none ${drag ? 'touch-none select-none' : ''} ${dragging ? 'cursor-grabbing' : drag ? 'cursor-grab' : ''}`}
       onPointerDown={startDrag} onPointerMove={e => { if (grab.current?.id === e.pointerId) { e.currentTarget.scrollLeft = grab.current.left + grab.current.x - e.clientX; e.currentTarget.scrollTop = grab.current.top + grab.current.y - e.clientY } }}
       onLostPointerCapture={() => { grab.current = null; setDragging(false) }}>
       <div style={{ '--labels': `${labelWidth}px`, width: layout.width + labelWidth } as CSSProperties} className="relative min-h-full">
         <div className="sticky top-0 z-30 flex border-b border-[#dce7e3] bg-[#edf3f1]" style={{ height: RULER }}>
-          <div className="sticky left-0 z-10 flex w-[var(--labels)] shrink-0 items-center border-r border-[#dce7e3] bg-[#edf3f1] px-3.5 text-sm font-bold text-[#35564c]">Pessoas</div>
+          <div className="sticky left-0 z-10 flex w-[var(--labels)] shrink-0 items-center border-r border-[#dce7e3] bg-[#edf3f1] px-3 text-xs sm:text-sm font-bold text-[#35564c]">Pessoas</div>
           <svg width={layout.width} height={RULER} aria-label="Régua de anos" className="shrink-0 overflow-visible">
-            {layout.ticks.map(t => <g key={t.year}><path d={`M${t.x} 35v11`} stroke="#aec3bb" />{Math.abs(t.x - layout.todayX) >= 43 && <text x={t.x} y={27} textAnchor="middle" className="fill-[#3d5850] text-sm font-semibold tabular-nums">{t.year}</text>}</g>)}
-            <g transform={`translate(${layout.todayX},0)`}><line y1={34} y2={46} stroke="#267557" strokeWidth="1.5" /><rect x={-25} y={10} width={50} height={24} rx={6} fill="#dbeee4" /><text y={27} textAnchor="middle" className="fill-[#14553f] text-sm font-bold"><title>{formatDate(today)}</title>Hoje</text></g>
+            {layout.ticks.map(t => <g key={t.year}><path d={`M${t.x} 30v10`} stroke="#aec3bb" />{Math.abs(t.x - layout.todayX) >= 40 && <text x={t.x} y={23} textAnchor="middle" className="fill-[#3d5850] text-xs font-semibold tabular-nums">{t.year}</text>}</g>)}
+            <g transform={`translate(${layout.todayX},0)`}><line y1={29} y2={40} stroke="#267557" strokeWidth="1.5" /><rect x={-23} y={7} width={46} height={22} rx={6} fill="#dbeee4" /><text y={22} textAnchor="middle" className="fill-[#14553f] text-xs font-bold"><title>{formatDate(today)}</title>Hoje</text></g>
           </svg>
         </div>
         <div className="relative" style={{ height: plotHeight }}>
@@ -145,24 +151,24 @@ function Timeline({ data, today, selected, open, onMarriageColors }: { data: Tre
             })}
           </svg>
           {layout.groups.map(group => <div key={group.number} className="pointer-events-none absolute inset-x-0" style={{ top: group.y, height: GROUP }}>
-            <div className="sticky left-0 z-20 flex h-full w-[var(--labels)] items-center gap-2 border-r border-[#dce7e3] bg-[#eff5f2] px-3.5 text-sm font-bold text-[#39574f]"><Icon name="layers" width={15} height={15} className="shrink-0 text-[#286951]" /> {group.number}ª geração</div>
+            <div className="sticky left-0 z-20 flex h-full w-[var(--labels)] items-center gap-1.5 border-r border-[#dce7e3] bg-[#eff5f2] px-3 text-xs font-bold text-[#39574f]"><Icon name="layers" width={14} height={14} className="shrink-0 text-[#286951]" /> {group.number}ª geração</div>
           </div>)}
           {layout.rows.map(({ person, y }) => {
             const muted = Boolean(highlighted && !highlighted.has(person.id))
             const toggle = person.lateral && person.parentMarriageId
             return <div key={person.id} className="pointer-events-none absolute inset-x-0 flex" style={{ top: y, height: ROW }}>
               <div className={`pointer-events-auto sticky left-0 z-20 flex h-full w-[var(--labels)] items-center border-r border-b border-[#e3ebe8] pl-2.5 ${selected === person.id || focus === person.id ? 'bg-[#e7f4ed]' : 'bg-white'}`}>
-                <button type="button" onClick={() => open(person.id)} onMouseEnter={() => setHover(person.id)} onMouseLeave={() => setHover(undefined)} title={person.name} className="flex h-11 min-w-0 flex-1 items-center gap-2 rounded-md text-left focus-visible:outline-offset-[-2px]" style={{ opacity: muted ? .22 : 1 }}>
-                  <span className="hidden size-7 shrink-0 place-items-center rounded-full border border-[#dce8e3] bg-[#eef5f1] text-xs font-bold text-[#214c3f] sm:grid">{initials(person.name)}</span>
-                  <span className="truncate text-sm font-semibold text-[#243f36]">{person.name}</span>
+                <button type="button" onClick={() => open(person.id)} onMouseEnter={() => setHover(person.id)} onMouseLeave={() => setHover(undefined)} title={person.name} className="flex h-full min-w-0 flex-1 items-center gap-2 rounded-md text-left focus-visible:outline-offset-[-2px]" style={{ opacity: muted ? .22 : 1 }}>
+                  <span className="hidden size-6 shrink-0 place-items-center rounded-full border border-[#dce8e3] bg-[#eef5f1] text-[11px] font-bold text-[#214c3f] sm:grid">{initials(person.name)}</span>
+                  <span className="truncate text-[13px] font-semibold text-[#243f36]">{person.name}</span>
                 </button>
-                <button type="button" aria-label={`${focus === person.id ? 'Remover foco de' : 'Destacar linhagem de'} ${person.name}`} title="Destacar linhagem" aria-pressed={focus === person.id} onMouseEnter={() => setHover(person.id)} onMouseLeave={() => setHover(undefined)} onClick={() => setFocus(focus === person.id ? undefined : person.id)} className={`grid size-11 shrink-0 place-items-center rounded-md text-[#47695e] hover:bg-[#eaf4ef] ${focus === person.id ? 'bg-[#dcefe4] !text-[#14634e]' : ''}`}><Icon name="focus" width={16} height={16} /></button>
+                <button type="button" aria-label={`${focus === person.id ? 'Remover foco de' : 'Destacar linhagem de'} ${person.name}`} title="Destacar linhagem" aria-pressed={focus === person.id} onMouseEnter={() => setHover(person.id)} onMouseLeave={() => setHover(undefined)} onClick={() => setFocus(focus === person.id ? undefined : person.id)} className={`grid size-9 shrink-0 place-items-center rounded-md text-[#47695e] hover:bg-[#eaf4ef] ${focus === person.id ? 'bg-[#dcefe4] !text-[#14634e]' : ''}`}><Icon name="focus" width={15} height={15} /></button>
               </div>
               <div className="pointer-events-none absolute inset-0 transition-opacity motion-reduce:transition-none [&_button]:pointer-events-auto" style={{ opacity: muted ? .22 : 1 }} onMouseEnter={() => setHover(person.id)} onMouseLeave={() => setHover(undefined)}>
                 <LifeBar person={person} data={data} x={layout.x} today={today} open={event => open(person.id, event)} marriageColors={layout.marriageColors} />
               </div>
-              {toggle && <button type="button" aria-expanded={expanded.has(person.id)} onClick={() => toggleBranch(person.id)} className="pointer-events-auto absolute top-0 z-[13] flex h-11 items-center gap-1 whitespace-nowrap rounded-md text-sm font-semibold text-[#185a47] hover:text-[#092e24]" style={{ left: `calc(var(--labels) + ${Math.max(3, layout.x(person.birth) - 161)}px)`, opacity: muted ? .22 : 1 }}>
-                <span className="flex items-center gap-1 rounded-md border border-[#d9e8e1] bg-[#f2f8f5] px-2 py-0.5"><Icon name={expanded.has(person.id) ? 'chevron' : 'plus'} width={13} height={13} />{expanded.has(person.id) ? 'Recolher pais' : `Ver pais de ${person.name.split(' ')[0]}`}</span>
+              {toggle && <button type="button" aria-expanded={expanded.has(person.id)} onClick={() => toggleBranch(person.id)} className="pointer-events-auto absolute top-0 z-[13] flex h-full items-center gap-1 whitespace-nowrap rounded-md text-xs font-semibold text-[#185a47] hover:text-[#092e24]" style={{ left: `calc(var(--labels) + ${Math.max(3, layout.x(person.birth) - 148)}px)`, opacity: muted ? .22 : 1 }}>
+                <span className="flex items-center gap-1 rounded-md border border-[#d9e8e1] bg-[#f2f8f5] px-2 py-0.5"><Icon name={expanded.has(person.id) ? 'chevron' : 'plus'} width={12} height={12} />{expanded.has(person.id) ? 'Recolher pais' : `Ver pais de ${person.name.split(' ')[0]}`}</span>
               </button>}
             </div>
           })}
@@ -170,10 +176,12 @@ function Timeline({ data, today, selected, open, onMarriageColors }: { data: Tre
         </div>
       </div>
     </div>
-    <footer className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-[#dfe8e5] px-3 py-2.5 text-sm text-[#405b52] md:px-4">
-      <strong className="text-[#25463a]">Legenda</strong>
-      {keyItems.map(item => <span key={item.name} className="inline-flex items-center gap-1.5">{item.icon ? <Icon name={item.icon} width={16} height={16} className="shrink-0 text-[#286450]" /> : <i className={`inline-block h-3 w-5 rounded-xs ${item.swatch}`} />}{item.name}</span>)}
-      {focus && <button onClick={() => { setFocus(undefined); setHover(undefined) }} className="ml-auto inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-[#14634e]"><Icon name="close" width={14} height={14} /> Limpar foco</button>}
+    <footer className="flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-[#dfe8e5] px-3 py-1.5 text-xs text-[#405b52]">
+      <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1">
+        <strong className="text-[#25463a]">Legenda</strong>
+        {keyItems.map(item => <span key={item.name} className="inline-flex items-center gap-1">{item.icon ? <Icon name={item.icon} width={14} height={14} className="shrink-0 text-[#286450]" /> : <i className={`inline-block h-2.5 w-4 rounded-xs ${item.swatch}`} />}{item.name}</span>)}
+      </div>
+      <span className="inline-flex items-center gap-1.5 text-[#4b625b]"><span className="size-2 rounded-full bg-[#288263]" /> Dados salvos neste navegador</span>
     </footer>
   </section>
 }
@@ -208,42 +216,30 @@ export default function App() {
   }
   return <div className="flex min-h-dvh flex-col bg-[#f3f7f5] text-[#18352b] lg:h-dvh">
     <header className="sticky top-0 z-40 shrink-0 border-b border-[#dce7e3] bg-white">
-      <div className="mx-auto flex max-w-[1800px] flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3 sm:px-7 xl:px-10">
-        <div className="flex min-w-0 items-center gap-3">
-          <div className="grid size-10 shrink-0 place-items-center rounded-[11px] bg-[#14634e] text-white"><Icon name="tree" width={22} height={22} /></div>
-          <div><div className="text-base font-bold leading-tight tracking-tight sm:text-lg">Árvore Crono-Genealógica - Asherah</div><p className="text-sm leading-tight text-[#4b625b]">Genealogia no tempo</p></div>
+      <div className="mx-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 px-3 py-2 sm:px-4">
+        <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1">
+          <div className="grid size-8 shrink-0 place-items-center rounded-lg bg-[#14634e] text-white"><Icon name="tree" width={18} height={18} /></div>
+          <div className="flex flex-wrap items-baseline gap-x-2">
+            <h1 className="text-sm font-bold leading-tight tracking-tight text-[#142e26] sm:text-base">Árvore Crono-Genealógica - Asherah</h1>
+            <span className="font-display text-sm font-semibold text-[#14634e] sm:text-base">· {example ? 'Família Nogueira' : 'Minha árvore familiar'}</span>
+          </div>
+          <div className="hidden flex-wrap items-center gap-1.5 lg:flex" aria-label="Indicadores">
+            <StatPill icon="people" value={data.people.length} label="pessoas" tone="bg-[#e4f2eb] text-[#17654e]" />
+            <StatPill icon="rings" value={data.marriages.length} label="casamentos" tone="bg-[#f0eafa] text-[#684399]" />
+            <StatPill icon="calendar" value={`${firstYear} – ${lastYear}`} tone="bg-[#f8efdc] text-[#805018]" />
+          </div>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1.5">
           <input type="file" ref={file} accept="application/json,.json" hidden onChange={e => { const selectedFile = e.target.files?.[0]; if (selectedFile) setEditor({ type: 'import', file: selectedFile }); e.target.value = '' }} />
-          <button className={button} onClick={() => file.current?.click()}><Icon name="upload" width={16} height={16} /> Importar JSON</button>
-          <button className={button} onClick={exportTree}><Icon name="download" width={16} height={16} /> Exportar JSON</button>
+          <button className={compactButton} onClick={() => file.current?.click()}><Icon name="upload" width={15} height={15} /> Importar JSON</button>
+          <button className={compactButton} onClick={exportTree}><Icon name="download" width={15} height={15} /> Exportar JSON</button>
+          <button className={compactButton} onClick={() => setEditor({ type: 'marriage' })}><Icon name="rings" width={16} height={16} /> Registrar casamento</button>
+          <button className={compactPrimary} onClick={() => setEditor({ type: 'person' })}><Icon name="plus" width={16} height={16} /> Adicionar pessoa</button>
         </div>
       </div>
     </header>
-    <main className="mx-auto flex w-full max-w-[1800px] min-w-0 flex-1 flex-col gap-4 px-4 pt-5 pb-2 sm:px-7 lg:min-h-0 xl:px-10">
-      <section aria-label="Resumo da árvore" className="shrink-0">
-        <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <p className="mb-1.5 inline-flex items-center gap-1.5 rounded-full bg-[#e3f0e9] px-2.5 py-1 text-xs font-bold tracking-[0.09em] text-[#246149] uppercase"><Icon name="leaf" width={13} height={13} /> Arquivo familiar</p>
-            <h1 className="font-display text-[clamp(2.4rem,4.15vw,4rem)] leading-[1.02] tracking-[-0.045em] text-[#142e26]">{example ? 'Família Nogueira' : 'Minha árvore familiar'}</h1>
-            <p className="mt-2 text-sm text-[#4b625b]">A história da família em uma linha do tempo proporcional.</p>
-          </div>
-          <div className="flex flex-wrap gap-2 sm:pb-0.5">
-            <button className={button} onClick={() => setEditor({ type: 'marriage' })}><Icon name="rings" width={18} height={18} /> Registrar casamento</button>
-            <button className={primary} onClick={() => setEditor({ type: 'person' })}><Icon name="plus" width={18} height={18} /> Adicionar pessoa</button>
-          </div>
-        </div>
-        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3" aria-label="Indicadores">
-          <Stat icon="people" value={data.people.length} label="Pessoas na árvore" tone="bg-[#e4f2eb] text-[#17654e]" />
-          <Stat icon="rings" value={data.marriages.length} label="Casamentos registrados" tone="bg-[#f0eafa] text-[#684399]" />
-          <Stat icon="calendar" value={`${firstYear} – ${lastYear}`} label="Período da família" tone="bg-[#f8efdc] text-[#805018]" />
-        </div>
-      </section>
+    <main className="mx-auto flex w-full min-w-0 flex-1 flex-col px-2.5 py-2 sm:px-3.5 lg:min-h-0">
       <Timeline data={data} today={today} selected={selection?.id} open={(id, event) => setSelection({ id, event })} onMarriageColors={setResolvedColors} />
-      <footer className="flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-1 pb-1 text-sm text-[#4b625b]">
-        <span className="inline-flex items-center gap-2"><span className="size-2 rounded-full bg-[#288263]" /> Dados salvos neste navegador</span>
-        <span className="inline-flex items-center gap-2"><Icon name="info" width={15} height={15} /> Clique em uma barra para abrir a ficha</span>
-      </footer>
     </main>
     {notice && <div role="status" className="fixed right-4 bottom-4 z-50 max-w-[calc(100%-2rem)] rounded-xl bg-[#153e31] px-4 py-3 text-sm font-semibold text-white shadow-xl">{notice}</div>}
     {selected && !editor && <PersonDrawer person={selected} data={data} selectedEvent={selection?.event} marriageColors={resolvedColors} close={() => setSelection(undefined)} edit={setEditor} />}

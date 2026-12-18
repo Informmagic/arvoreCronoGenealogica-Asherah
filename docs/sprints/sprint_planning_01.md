@@ -29,10 +29,11 @@
 
 - **Fonte primária:** `examples/figma/arvoreCronoGenealogica.zip`
 - **Modo de adoção obrigatório:** `copia_integral_frontend`
-- **Política de fidelidade:** Paridade visual máxima preservada na extração integral para `frontend/`. Ajustes de hexadecimais autorizados explicitamente pelo Product Owner apenas quando necessários para:
+- **Política de fidelidade:** Paridade visual máxima preservada na extração integral para `frontend/`. Ajustes autorizados explicitamente pelo Product Owner:
   1. Conformidade editorial (`#F8FAFC` no fundo claro e `#E2E8F0` nas linhas de grade verticais);
   2. Contraste automático (`getReadableTextColor`);
-  3. Regra `BR08` (cores visivelmente distintas quando linhas conectoras de linhagens diferentes se cruzarem).
+  3. Regra `BR08` (cores visivelmente distintas quando linhas conectoras de linhagens diferentes se cruzarem);
+  4. **Anuência explícita de reajuste de layout (Regra 12 — 2026-12-18):** Adoção da **Opção A** (cabeçalho superior único unificando marca, nome da família, 3 indicadores em pílulas compactas e ações; barra do canvas enxuta; rodapé único unificado; margens laterais reduzidas) + redimensionamento da altura de linha da árvore (`ROW`) de `44 px` para **`39 px`** para maximizar a área visível da árvore crono-genealógica.
 
 ---
 

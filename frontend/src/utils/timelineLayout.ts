@@ -33,7 +33,7 @@ export function segmentsIntersect(a: LineSegment, b: LineSegment, eps = 1.5): bo
   return ((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) && ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0))
 }
 
-export const ROW = 44, GROUP = 32, RULER = 46, PAD = 28, LABEL_GUTTER = 170
+export const ROW = 39, GROUP = 28, RULER = 40, PAD = 28, LABEL_GUTTER = 170
 const ms = (date: string) => Date.parse(date)
 export const formatDate = (date: string) => date.split('-').reverse().join('/')
 export const yearOf = (date: string) => Number(date.slice(0, 4))
