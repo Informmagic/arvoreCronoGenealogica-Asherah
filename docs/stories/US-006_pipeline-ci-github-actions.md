@@ -6,7 +6,7 @@
 **Prioridade:** Alta
 **Story Points:** 2
 **Sprint:** Sprint 02
-**Status:** To Do
+**Status:** Review
 **Behavior Change Esperado:** NO
 
 ---
@@ -31,10 +31,10 @@ Nenhum ponto pendente.
 
 ## Criterios de Aceitacao
 
-- [ ] **Criterio 1:** Arquivo `.github/workflows/frontend-ci.yml` criado e disparado em `pull_request` e `push` na branch `main`.
-- [ ] **Criterio 2:** Executa em `frontend/` os comandos `npm ci`, `npm run typecheck`, `npm run test` e `npm run build` com cache de dependências npm.
-- [ ] **Criterio 3:** Executa com sucesso sem depender de segredos ou variáveis `.env` do Supabase (`NFR12`).
-- [ ] **Criterio 4:** Permissões mínimas (`permissions: contents: read`) configuradas no workflow.
+- [x] **Criterio 1:** Arquivo `.github/workflows/frontend-ci.yml` criado e disparado em `pull_request` e `push` na branch `main`.
+- [x] **Criterio 2:** Executa em `frontend/` os comandos `npm ci`, `npm run typecheck`, `npm run test` e `npm run build` com cache de dependências npm.
+- [x] **Criterio 3:** Executa com sucesso sem depender de segredos ou variáveis `.env` do Supabase (`NFR12`).
+- [x] **Criterio 4:** Permissões mínimas (`permissions: contents: read`) configuradas no workflow.
 
 ---
 
