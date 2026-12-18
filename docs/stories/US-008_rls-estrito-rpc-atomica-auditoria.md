@@ -6,7 +6,7 @@
 **Prioridade:** Alta
 **Story Points:** 3
 **Sprint:** Sprint 02
-**Status:** To Do
+**Status:** Review
 **Behavior Change Esperado:** YES
 
 ---
@@ -31,10 +31,10 @@ Nenhum ponto pendente.
 
 ## Criterios de Aceitacao
 
-- [ ] **Criterio 1 (RLS completo — BR10):** `ALTER TABLE ... ENABLE ROW LEVEL SECURITY` aplicado em `public.trees`, `public.people` e `public.marriages`, com políticas explícitas separadas para `SELECT`, `INSERT`, `UPDATE` e `DELETE` usando `TO authenticated` (nunca `auth.role()`), `(select auth.uid()) = user_id` em `USING` **e** `WITH CHECK`, e garantia de que `tree_id` pertence ao mesmo `user_id`.
-- [ ] **Criterio 2 (RPC atômica — BR12):** Função `public.replace_user_tree(p_tree_id uuid, p_people jsonb, p_marriages jsonb)` versionada em `database/migrations/`, declarada `SECURITY INVOKER` com `SET search_path = ''`, validando posse da árvore e substituindo `people` e `marriages` em transação única (com rollback automático em qualquer falha).
-- [ ] **Criterio 3 (Prova de isolamento anti-BOLA/IDOR — BR10):** Teste SQL em `Asherah-DB` simulando `User A` vs `User B` (`SET LOCAL role authenticated` + `request.jwt.claims`) comprova que `User B` vê `0` linhas de `User A` e tem `INSERT`/`UPDATE`/`DELETE` na árvore de `User A` bloqueados.
-- [ ] **Criterio 4 (Auditoria Supabase — NFR08):** Execução de `supabase_mcp.get_advisors` (`security` e `performance`) retorna **zero alertas críticos ou avisos de segurança não resolvidos** nas tabelas da aplicação.
+- [x] **Criterio 1 (RLS completo — BR10):** `ALTER TABLE ... ENABLE ROW LEVEL SECURITY` aplicado em `public.trees`, `public.people` e `public.marriages`, com políticas explícitas separadas para `SELECT`, `INSERT`, `UPDATE` e `DELETE` usando `TO authenticated` (nunca `auth.role()`), `(select auth.uid()) = user_id` em `USING` **e** `WITH CHECK`, e garantia de que `tree_id` pertence ao mesmo `user_id`.
+- [x] **Criterio 2 (RPC atômica — BR12):** Função `public.replace_user_tree(p_tree_id uuid, p_people jsonb, p_marriages jsonb)` versionada em `database/migrations/`, declarada `SECURITY INVOKER` com `SET search_path = ''`, validando posse da árvore e substituindo `people` e `marriages` em transação única (com rollback automático em qualquer falha).
+- [x] **Criterio 3 (Prova de isolamento anti-BOLA/IDOR — BR10):** Teste SQL em `Asherah-DB` simulando `User A` vs `User B` (`SET LOCAL role authenticated` + `request.jwt.claims`) comprova que `User B` vê `0` linhas de `User A` e tem `INSERT`/`UPDATE`/`DELETE` na árvore de `User A` bloqueados.
+- [x] **Criterio 4 (Auditoria Supabase — NFR08):** Execução de `supabase_mcp.get_advisors` (`security` e `performance`) retorna **zero alertas críticos ou avisos de segurança não resolvidos** nas tabelas da aplicação.
 
 ---
 
