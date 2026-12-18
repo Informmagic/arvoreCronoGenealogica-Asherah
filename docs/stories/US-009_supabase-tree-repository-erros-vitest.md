@@ -6,7 +6,7 @@
 **Prioridade:** Alta
 **Story Points:** 5
 **Sprint:** Sprint 02
-**Status:** To Do
+**Status:** Review
 **Behavior Change Esperado:** YES
 
 ---
@@ -31,11 +31,11 @@ Nenhum ponto pendente.
 
 ## Criterios de Aceitacao
 
-- [ ] **Criterio 1 (Dependência pinada e env — BR15, NFR09):** `@supabase/supabase-js` instalado com versão exata pinada (sem `^`/`~`) em `frontend/package.json` + `frontend/package-lock.json` atualizado; criado `frontend/.env.example` documentando apenas `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY` (nunca `service_role`, nunca `.env` commitado).
-- [ ] **Criterio 2 (Cliente e fallback — FR19):** `frontend/src/services/supabaseClient.ts` detecta se as variáveis Supabase estão configuradas; quando ausentes, o app opera com `LocalStorageRepository` sem quebrar build nem testes.
-- [ ] **Criterio 3 (`SupabaseTreeRepository` — FR14, FR16, BR12):** `frontend/src/services/supabaseTreeRepository.ts` implementa `TreeRepository` (`listAll`, `savePerson`, `saveMarriage`, `deletePerson`, `exportJson`, `importJson`) + `ensureDefaultTree()` idempotente (criando 1 árvore padrão se não existir) + `replace_user_tree` via RPC na importação JSON e validação prévia compartilhada (`validateTreeData`).
-- [ ] **Criterio 4 (Erros padronizados — NFR06):** `frontend/src/services/supabaseErrors.ts` traduz erros do Supabase Auth / PostgREST / rede em códigos estáveis definidos em `docs/contracts/supabase_tree_repository.yaml` e mensagens amigáveis em `pt-BR`, sem vazar SQL, stack trace ou payloads internos.
-- [ ] **Criterio 5 (Cobertura Vitest — NFR11):** `supabaseTreeRepository.test.ts` e `supabaseErrors.test.ts` testam criação idempotente da árvore padrão, mapeamento `snake_case ↔ camelCase`, CRUD, `importJson` atômico via RPC, rejeição de JSON inválido e mapeamento de erros — passando junto aos 31 testes da Sprint 01.
+- [x] **Criterio 1 (Dependência pinada e env — BR15, NFR09):** `@supabase/supabase-js` instalado com versão exata pinada (sem `^`/`~`) em `frontend/package.json` + `frontend/package-lock.json` atualizado; criado `frontend/.env.example` documentando apenas `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY` (nunca `service_role`, nunca `.env` commitado).
+- [x] **Criterio 2 (Cliente e fallback — FR19):** `frontend/src/services/supabaseClient.ts` detecta se as variáveis Supabase estão configuradas; quando ausentes, o app opera com `LocalStorageRepository` sem quebrar build nem testes.
+- [x] **Criterio 3 (`SupabaseTreeRepository` — FR14, FR16, BR12):** `frontend/src/services/supabaseTreeRepository.ts` implementa `TreeRepository` (`listAll`, `savePerson`, `saveMarriage`, `deletePerson`, `exportJson`, `importJson`) + `ensureDefaultTree()` idempotente (criando 1 árvore padrão se não existir) + `replace_user_tree` via RPC na importação JSON e validação prévia compartilhada (`validateTreeData`).
+- [x] **Criterio 4 (Erros padronizados — NFR06):** `frontend/src/services/supabaseErrors.ts` traduz erros do Supabase Auth / PostgREST / rede em códigos estáveis definidos em `docs/contracts/supabase_tree_repository.yaml` e mensagens amigáveis em `pt-BR`, sem vazar SQL, stack trace ou payloads internos.
+- [x] **Criterio 5 (Cobertura Vitest — NFR11):** `supabaseTreeRepository.test.ts` e `supabaseErrors.test.ts` testam criação idempotente da árvore padrão, mapeamento `snake_case ↔ camelCase`, CRUD, `importJson` atômico via RPC, rejeição de JSON inválido e mapeamento de erros — passando junto aos 31 testes da Sprint 01.
 
 ---
 
