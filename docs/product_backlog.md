@@ -2,7 +2,7 @@
 
 **Produto:** Árvore Crono-Genealógica - Asherah  
 **Product Owner:** Usuário (Informmagic)  
-**Ultima atualizacao:** 2026-12-18  
+**Ultima atualizacao:** 2026-12-18 (Sprint 02 planejada)  
 
 ---
 
@@ -11,8 +11,8 @@
 > Aplicativo web interativo desktop-first em português do Brasil (`DD/MM/AAAA`) que combina árvore genealógica horizontal com linha do tempo proporcional (estilo Gantt genealógico), adotando integralmente o protótipo Figma Make (`copia_integral_frontend`), com mistura subtrativa de cores RYB, diferenciação cromática em cruzamentos de linhagens, marcos estritamente nucleares, modo foco geracional e persistência desacoplada pronta para nuvem.
 
 **Documentos de origem:**
-- Discovery (`PROBLEM_READY`): `docs/discovery/arvore-crono-genealogica-asherah.md`
-- Requirements (`REQUIREMENTS_READY`): `docs/requirements/arvore-crono-genealogica-asherah.md`
+- Sprint 01: `docs/discovery/arvore-crono-genealogica-asherah.md` (`PROBLEM_READY`) · `docs/requirements/arvore-crono-genealogica-asherah.md` (`REQUIREMENTS_READY`)
+- Sprint 02: `docs/discovery/sprint-02-supabase-cloud.md` (`PROBLEM_READY`) · `docs/requirements/sprint-02-supabase-cloud.md` (`REQUIREMENTS_READY`)
 - Fonte primária de UI: `examples/figma/arvoreCronoGenealogica.zip` (`copia_integral_frontend`)
 
 Use `Spec`, `Contract` e `BDD` para rastrear os artefatos tecnicos quando a User Story exigir governanca adicional. Quando nao se aplicar, use `-`.
@@ -56,6 +56,25 @@ Use `Spec`, `Contract` e `BDD` para rastrear os artefatos tecnicos quando a User
 
 ---
 
+#### [EPIC-003] Persistência em Nuvem (Supabase Auth + Postgres/RLS) e CI Automatizado
+
+**Objetivo:** Migrar a persistência da árvore para o projeto Supabase dedicado `Asherah-DB` (`sa-east-1`) com tabela `trees` (1 árvore padrão automática por usuário), login obrigatório via Supabase Auth (e-mail/senha), RLS estrito, RPC transacional `replace_user_tree`, contrato governado Nível 2 (`docs/contracts/supabase_tree_repository.yaml`) e pipeline CI no GitHub Actions.  
+**Valor de negocio:** Alto  
+**Estimativa:** 20 pontos  
+**GitHub Epic Issue:** -  
+
+##### User Stories
+
+| ID | Issue | Titulo | Story Points | Status | Sprint | Requisitos | Spec | Contract | BDD |
+|----|-------|--------|--------------|--------|--------|------------|------|----------|-----|
+| [US-006](stories/US-006_pipeline-ci-github-actions.md) | - | Pipeline CI automatizado no GitHub Actions para `frontend/` | 2 | To Do | Sprint 02 | FR12, NFR12 | - | - | - |
+| [US-007](stories/US-007_contract-asherah-db-migrations-relacionais.md) | - | Contract Nível 2, provisionamento `Asherah-DB` e migrations relacionais (`trees`, `people`, `marriages`) | 5 | To Do | Sprint 02 | FR13, FR14, BR11, BR13, NFR06, NFR07 | - | docs/contracts/supabase_tree_repository.yaml | - |
+| [US-008](stories/US-008_rls-estrito-rpc-atomica-auditoria.md) | - | Políticas RLS estritas, RPC transacional `replace_user_tree` (`SECURITY INVOKER`) e auditoria `get_advisors` | 3 | To Do | Sprint 02 | BR10, BR12, NFR07, NFR08 | - | docs/contracts/supabase_tree_repository.yaml | - |
+| [US-009](stories/US-009_supabase-tree-repository-erros-vitest.md) | - | Cliente Supabase pinado (`@supabase/supabase-js`), `SupabaseTreeRepository`, erros padronizados e testes Vitest | 5 | To Do | Sprint 02 | FR14, FR16, FR19, BR12, BR15, NFR06, NFR09, NFR11 | - | docs/contracts/supabase_tree_repository.yaml | - |
+| [US-010](stories/US-010_tela-login-supabase-auth-onboarding-migracao.md) | - | Tela de Login/Cadastro obrigatória (Supabase Auth), onboarding de conta nova, migração `LocalStorage → Nuvem` e controles de conta | 5 | To Do | Sprint 02 | FR15, FR17, FR18, FR19, BR14, BR15, NFR10 | - | docs/contracts/supabase_tree_repository.yaml | - |
+
+---
+
 ## Roadmap Overview
 
 ### Fase 1 — MVP Local-First (Concluído — Sprint 01: 23/23 pontos)
@@ -63,9 +82,14 @@ Use `Spec`, `Contract` e `BDD` para rastrear os artefatos tecnicos quando a User
 - [x] **Motor Cromático e Linhagens (`US-002`, `US-003`):** Mistura RYB, desbotamento, contraste, `BR08` (distinção de linhas cruzadas), sogros recolhíveis e modo foco com avós/netos (genros/noras atenuados).
 - [x] **Marcos Nucleares, CRUD e Persistência (`US-004`, `US-005`):** Restrição nuclear estrita, drawer lateral, modais com validações, `TreeRepository` e Importar/Exportar JSON.
 
-### Fase 2 — Evolução em Nuvem (LATER — fora do escopo atual)
-- [ ] Adaptador `SupabaseTreeRepository` / PostgreSQL (Aiven) + migrations em `database/`.
-- [ ] Autenticação, controle de acesso por família e exportação PNG/SVG/PDF/GEDCOM.
+### Fase 2 — Nuvem Segura (Supabase Auth + Postgres/RLS) e CI (Sprint 02: 20 pontos)
+- [ ] **CI Automatizado (`US-006`):** GitHub Actions validando `typecheck`, `vitest run` e `vite build`.
+- [ ] **Banco `Asherah-DB`, RLS e Contract Nível 2 (`US-007`, `US-008`):** `trees`, `people`, `marriages`, RLS estrito anti-BOLA/IDOR, RPC `replace_user_tree` (`SECURITY INVOKER`) e auditoria `get_advisors`.
+- [ ] **Adaptador Nuvem e Login Obrigatório (`US-009`, `US-010`):** `@supabase/supabase-js` pinado, `SupabaseTreeRepository`, tela de Login/Cadastro obrigatória, onboarding e migração segura `LocalStorage → Nuvem`.
+
+### Fase 3 — Evoluções Futuras (LATER)
+- [ ] Seletor de múltiplas árvores por conta e compartilhamento colaborativo/somente leitura por convite.
+- [ ] Login social (Google OAuth), upload de fotos no Supabase Storage e exportação PNG/SVG/PDF/GEDCOM.
 
 ---
 
