@@ -6,7 +6,7 @@
 **Prioridade:** Alta
 **Story Points:** 5
 **Sprint:** Sprint 02
-**Status:** To Do
+**Status:** Review
 **Behavior Change Esperado:** YES
 
 ---
@@ -35,11 +35,11 @@ Nenhum ponto pendente.
 
 ## Criterios de Aceitacao
 
-- [ ] **Criterio 1 (Login obrigatório — FR15):** Com `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY` configuradas e sem sessão ativa, exibe `AuthScreen` (Entrar / Criar conta com e-mail e senha ≥ 6 caracteres), bloqueando acesso à árvore até login bem-sucedido e exibindo feedback claro em `pt-BR` para credenciais inválidas ou confirmação de e-mail pendente.
-- [ ] **Criterio 2 (Onboarding de conta nova e migração segura — FR17, BR14):** Quando a árvore padrão do usuário estiver vazia na nuvem, exibe modal/painel de boas-vindas oferecendo: (a) **Carregar família-exemplo (3 gerações)**, (b) **Migrar dados salvos neste navegador** (visível quando houver dados no `LocalStorage`), ou (c) **Começar árvore em branco** — nunca sobrescrevendo silenciosamente uma árvore já populada na nuvem.
-- [ ] **Criterio 3 (Controles discretos de conta e Logout — FR18, NFR10):** Após autenticado, exibe no rodapé compacto `"Sincronizado na nuvem · <email>"`, botão `"Sair"` (que encerra a sessão e limpa estado em memória retornando ao Login) e ação opcional `"Importar do navegador"` (com confirmação explícita quando houver dados na nuvem), sem perder altura útil do canvas (`ROW = 39px`).
-- [ ] **Criterio 4 (Sessão expirada e fallback — FR19):** Sessão expirada (`onAuthStateChange` / erro `AUTH_REQUIRED`) redireciona com mensagem clara para `AuthScreen`; sem `.env` Supabase configurado, abre diretamente em `LocalStorageRepository` com aviso discreto no rodapé.
-- [ ] **Criterio 5 (Qualidade e testes):** `tsc --noEmit`, `vitest run` (todos os testes verdes) e `vite build` passando sem erros nem warnings.
+- [x] **Criterio 1 (Login obrigatório — FR15):** Com `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY` configuradas e sem sessão ativa, exibe `AuthScreen` (Entrar / Criar conta com e-mail e senha ≥ 6 caracteres), bloqueando acesso à árvore até login bem-sucedido e exibindo feedback claro em `pt-BR` para credenciais inválidas ou confirmação de e-mail pendente.
+- [x] **Criterio 2 (Onboarding de conta nova e migração segura — FR17, BR14):** Quando a árvore padrão do usuário estiver vazia na nuvem, exibe modal/painel de boas-vindas oferecendo: (a) **Carregar família-exemplo (3 gerações)**, (b) **Migrar dados salvos neste navegador** (visível quando houver dados no `LocalStorage`), ou (c) **Começar árvore em branco** — nunca sobrescrevendo silenciosamente uma árvore já populada na nuvem.
+- [x] **Criterio 3 (Controles discretos de conta e Logout — FR18, NFR10):** Após autenticado, exibe no rodapé compacto `"Sincronizado na nuvem · <email>"`, botão `"Sair"` (que encerra a sessão e limpa estado em memória retornando ao Login) e ação opcional `"Importar do navegador"` (com confirmação explícita quando houver dados na nuvem), sem perder altura útil do canvas (`ROW = 39px`).
+- [x] **Criterio 4 (Sessão expirada e fallback — FR19):** Sessão expirada (`onAuthStateChange` / erro `AUTH_REQUIRED`) redireciona com mensagem clara para `AuthScreen`; sem `.env` Supabase configurado, abre diretamente em `LocalStorageRepository` com aviso discreto no rodapé.
+- [x] **Criterio 5 (Qualidade e testes):** `tsc --noEmit`, `vitest run` (todos os testes verdes) e `vite build` passando sem erros nem warnings.
 
 ---
 

@@ -24,14 +24,24 @@ Pré-requisitos: Node.js 20+ e npm.
 
 ```bash
 npm --prefix frontend install
+# Opcional — para conectar à nuvem (Supabase Asherah-DB):
+# copie frontend/.env.example para frontend/.env e preencha VITE_SUPABASE_URL e VITE_SUPABASE_PUBLISHABLE_KEY
+# (sem .env, o aplicativo roda automaticamente em Modo Local via LocalStorage)
 npm --prefix frontend run dev        # http://localhost:8443/
 ```
+
+## Persistência em Nuvem (Supabase — Sprint 02)
+
+- **Banco:** Supabase PostgreSQL 17 (`Asherah-DB`, `sa-east-1`), migrations em `database/migrations/` (`001_initial_schema.sql`, `002_rls_and_rpc.sql`).
+- **Segurança:** Login obrigatório via Supabase Auth (E-mail/Senha), RLS estrito (`TO authenticated`, `(select auth.uid()) = user_id`) em `trees`, `people` e `marriages`, e RPC transacional `public.replace_user_tree` (`SECURITY INVOKER`).
+- **Contract governado (Nível 2):** `docs/contracts/supabase_tree_repository.yaml`.
+- **CI:** `.github/workflows/frontend-ci.yml` (`npm ci`, `typecheck`, `test`, `build`).
 
 ## Validação e Testes
 
 ```bash
 npm --prefix frontend run typecheck  # tsc --noEmit
-npm --prefix frontend run test       # vitest run (31 testes unitários)
+npm --prefix frontend run test       # vitest run (39 testes unitários)
 npm --prefix frontend run build      # vite build
 ```
 

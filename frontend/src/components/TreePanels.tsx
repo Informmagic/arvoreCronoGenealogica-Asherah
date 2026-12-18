@@ -85,7 +85,7 @@ export function EditorPanel({ editor, data, repository, close, saved }: { editor
         result = await repository.saveMarriage({ ...m, status: 'separado', separation: parseDate(form, 'separation')! })
       } else if (editor.type === 'delete') result = await repository.deletePerson(editor.person.id)
       else result = await repository.importJson(await editor.file.text())
-      saved(result, editor.type === 'import' ? 'Árvore importada.' : editor.type === 'delete' ? 'Pessoa excluída.' : 'Alterações salvas neste navegador.')
+      saved(result, editor.type === 'import' ? 'Árvore importada.' : editor.type === 'delete' ? 'Pessoa excluída.' : 'Alterações salvas.')
     } catch (e) {
       setError(e instanceof SyntaxError ? 'O arquivo não contém um JSON válido.' : e instanceof Error ? e.message : 'Não foi possível salvar.')
     } finally { setBusy(false) }

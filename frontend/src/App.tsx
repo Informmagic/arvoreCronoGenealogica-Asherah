@@ -1,11 +1,26 @@
-import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from 'react'
+import type { Session } from '@supabase/supabase-js'
 import Icon, { type IconName } from './components/Icons'
+import { AuthScreen } from './components/AuthScreen'
+import { CloudOnboardingModal } from './components/CloudOnboardingModal'
 import { EditorPanel, eventIcon, initials, PersonDrawer, type Editor } from './components/TreePanels'
-import { LocalStorageRepository, seed, spouseIds, type Person, type TreeData, type TreeRepository } from './services/treeRepository'
+import { getSupabaseClient, isSupabaseConfigured } from './services/supabaseClient'
+import { RepositoryError } from './services/supabaseErrors'
+import { SupabaseTreeRepository } from './services/supabaseTreeRepository'
+import {
+  hasStoredLocalTree,
+  LocalStorageRepository,
+  readStoredLocalTree,
+  seed,
+  spouseIds,
+  type Person,
+  type TreeData,
+  type TreeRepository,
+} from './services/treeRepository'
 import { getReadableTextColor } from './utils/colorMix'
 import { formatDate, lineage, localToday, makeLayout, marriageColor, personHistory, ROW, GROUP, RULER, yearOf } from './utils/timelineLayout'
 
-const repository: TreeRepository = new LocalStorageRepository()
+const localRepository: TreeRepository = new LocalStorageRepository()
 const zoomOptions = [{ title: 'Décadas', value: 6.8 }, { title: '5 anos', value: 17 }, { title: '1 ano', value: 48 }, { title: 'Ajustar tudo', value: 0 }]
 const keyItems: { name: string; icon?: IconName; swatch?: string }[] = [
   { name: 'Casamento', icon: 'rings' }, { name: 'Separação', icon: 'broken' }, { name: 'Nascimento de filho(a)', icon: 'child' }, { name: 'Falecimento / viuvez', icon: 'cross' },
@@ -65,7 +80,21 @@ function LifeBar({ person, data, x, today, open, marriageColors }: { person: Per
   </div>
 }
 
-function Timeline({ data, today, selected, open, onMarriageColors }: { data: TreeData; today: string; selected?: string; open: (id: string, event?: string) => void; onMarriageColors?: (colors: Map<string, string>) => void }) {
+function Timeline({
+  data,
+  today,
+  selected,
+  open,
+  onMarriageColors,
+  footerStatus,
+}: {
+  data: TreeData
+  today: string
+  selected?: string
+  open: (id: string, event?: string) => void
+  onMarriageColors?: (colors: Map<string, string>) => void
+  footerStatus: ReactNode
+}) {
   const scroll = useRef<HTMLDivElement>(null)
   const grab = useRef<{ id: number; x: number; y: number; left: number; top: number } | null>(null)
   const [available, setAvailable] = useState(1050)
@@ -181,30 +210,147 @@ function Timeline({ data, today, selected, open, onMarriageColors }: { data: Tre
         <strong className="text-[#25463a]">Legenda</strong>
         {keyItems.map(item => <span key={item.name} className="inline-flex items-center gap-1">{item.icon ? <Icon name={item.icon} width={14} height={14} className="shrink-0 text-[#286450]" /> : <i className={`inline-block h-2.5 w-4 rounded-xs ${item.swatch}`} />}{item.name}</span>)}
       </div>
-      <span className="inline-flex items-center gap-1.5 text-[#4b625b]"><span className="size-2 rounded-full bg-[#288263]" /> Dados salvos neste navegador</span>
+      {footerStatus}
     </footer>
   </section>
 }
 
 export default function App() {
-  const [data, setData] = useState<TreeData>(seed)
+  const supabase = useMemo(() => getSupabaseClient(), [])
+  const cloudEnabled = isSupabaseConfigured() && Boolean(supabase)
+  const [session, setSession] = useState<Session | null>(null)
+  const [authReady, setAuthReady] = useState(!cloudEnabled)
+  const [authBanner, setAuthBanner] = useState<string>()
+  const [treeTitle, setTreeTitle] = useState<string>('')
+  const [data, setData] = useState<TreeData>(() => (cloudEnabled ? { people: [], marriages: [] } : seed))
+  const [loadingTree, setLoadingTree] = useState(cloudEnabled)
+  const [cloudModal, setCloudModal] = useState<'onboarding' | 'migrate-confirm' | null>(null)
   const [today, setToday] = useState(localToday)
   const [editor, setEditor] = useState<Editor>()
   const [selection, setSelection] = useState<{ id: string; event?: string }>()
   const [notice, setNotice] = useState('')
   const [resolvedColors, setResolvedColors] = useState<Map<string, string>>(() => new Map())
   const file = useRef<HTMLInputElement>(null)
+
   useEffect(() => {
-    let active = true
-    repository.listAll().then(next => { if (active) setData(next) }).catch(() => { if (active) setNotice('Não foi possível ler os dados locais. Exibindo a família de exemplo.') })
     const timer = window.setInterval(() => setToday(localToday()), 60_000)
-    return () => { active = false; clearInterval(timer) }
+    return () => clearInterval(timer)
   }, [])
+
+  useEffect(() => {
+    if (!supabase) return
+    let active = true
+    supabase.auth.getSession().then(({ data: res }) => {
+      if (!active) return
+      setSession(res.session)
+      setAuthReady(true)
+    })
+    const { data: sub } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+      setSession(nextSession)
+      setAuthReady(true)
+      if (!nextSession) {
+        setData({ people: [], marriages: [] })
+        setSelection(undefined)
+        setEditor(undefined)
+        setCloudModal(null)
+      }
+    })
+    return () => {
+      active = false
+      sub.subscription.unsubscribe()
+    }
+  }, [supabase])
+
+  const cloudRepo = useMemo(
+    () => (supabase && session ? new SupabaseTreeRepository(supabase, session.user.id) : null),
+    [supabase, session],
+  )
+  const repository: TreeRepository = cloudRepo ?? localRepository
+
+  useEffect(() => {
+    if (cloudEnabled && !cloudRepo) return
+    let active = true
+    setLoadingTree(true)
+    const load = async () => {
+      try {
+        if (cloudRepo) {
+          const tree = await cloudRepo.ensureDefaultTree()
+          const next = await cloudRepo.listAll()
+          if (!active) return
+          setTreeTitle(tree.name)
+          setData(next)
+          if (next.people.length === 0) {
+            setCloudModal('onboarding')
+          }
+        } else {
+          const next = await localRepository.listAll()
+          if (!active) return
+          setData(next)
+        }
+      } catch (err) {
+        if (!active) return
+        if (err instanceof RepositoryError && err.code === 'AUTH_REQUIRED' && supabase) {
+          setAuthBanner(err.message)
+          await supabase.auth.signOut()
+          return
+        }
+        setNotice(err instanceof Error ? err.message : 'Não foi possível carregar os dados da árvore.')
+      } finally {
+        if (active) setLoadingTree(false)
+      }
+    }
+    load()
+    return () => {
+      active = false
+    }
+  }, [cloudEnabled, cloudRepo, supabase])
+
   useEffect(() => { if (notice) { const timer = setTimeout(() => setNotice(''), 5200); return () => clearTimeout(timer) } }, [notice])
+
+  if (cloudEnabled && !authReady) {
+    return (
+      <div className="flex min-h-dvh items-center justify-center bg-[#f3f7f5] text-sm font-semibold text-[#35564c]">
+        Verificando sessão…
+      </div>
+    )
+  }
+
+  if (cloudEnabled && supabase && !session) {
+    return <AuthScreen client={supabase} initialMessage={authBanner} />
+  }
+
   const selected = data.people.find(p => p.id === selection?.id)
   const firstYear = data.people.length ? Math.min(...data.people.map(p => yearOf(p.birth))) : yearOf(today)
   const lastYear = Math.max(yearOf(today), ...data.people.flatMap(p => [yearOf(p.birth), p.death ? yearOf(p.death) : 0]))
   const example = data.people.some(p => p.id === seed.people[0].id)
+  const displayFamilyName = treeTitle || (example ? 'Família Nogueira' : 'Minha árvore familiar')
+  const localMigrationData = cloudRepo && hasStoredLocalTree() ? readStoredLocalTree() : null
+
+  async function handleSignOut() {
+    if (!supabase) return
+    setAuthBanner(undefined)
+    await supabase.auth.signOut()
+  }
+
+  async function handleLoadSeedToCloud() {
+    if (!cloudRepo) return
+    const next = await cloudRepo.replaceTreeData(seed, 'Família Nogueira')
+    setTreeTitle('Família Nogueira')
+    setData(next)
+    setCloudModal(null)
+    setNotice('Família-exemplo carregada na sua conta na nuvem.')
+  }
+
+  async function handleMigrateLocalToCloud() {
+    if (!cloudRepo || !localMigrationData) return
+    const targetName = localMigrationData.people.some(p => p.id === seed.people[0].id) ? 'Família Nogueira' : 'Minha árvore familiar'
+    const next = await cloudRepo.replaceTreeData(localMigrationData, targetName)
+    setTreeTitle(targetName)
+    setData(next)
+    setCloudModal(null)
+    setNotice('Dados deste navegador migrados para a nuvem com sucesso.')
+  }
+
   async function exportTree() {
     try {
       const url = URL.createObjectURL(new Blob([await repository.exportJson()], { type: 'application/json' }))
@@ -212,8 +358,38 @@ export default function App() {
       a.href = url; a.download = 'arvore-crono-genealogica.json'; a.click()
       setTimeout(() => URL.revokeObjectURL(url), 1000)
       setNotice('Arquivo JSON exportado.')
-    } catch { setNotice('Não foi possível exportar os dados locais.') }
+    } catch { setNotice('Não foi possível exportar os dados.') }
   }
+
+  const footerStatus = cloudRepo && session ? (
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[#4b625b]">
+      <span className="inline-flex items-center gap-1.5">
+        <span className="size-2 rounded-full bg-[#288263]" />
+        Sincronizado na nuvem · <strong className="font-semibold text-[#18352b]">{session.user.email}</strong>
+      </span>
+      {localMigrationData && (
+        <button
+          type="button"
+          onClick={() => setCloudModal('migrate-confirm')}
+          className="font-semibold text-[#14634e] underline-offset-2 hover:underline"
+        >
+          Importar do navegador
+        </button>
+      )}
+      <button
+        type="button"
+        onClick={handleSignOut}
+        className="font-semibold text-[#4b625b] underline-offset-2 hover:text-[#18352b] hover:underline"
+      >
+        Sair
+      </button>
+    </div>
+  ) : (
+    <span className="inline-flex items-center gap-1.5 text-[#4b625b]">
+      <span className="size-2 rounded-full bg-[#288263]" /> Modo local · dados salvos neste navegador
+    </span>
+  )
+
   return <div className="flex min-h-dvh flex-col bg-[#f3f7f5] text-[#18352b] lg:h-dvh">
     <header className="sticky top-0 z-40 shrink-0 border-b border-[#dce7e3] bg-white">
       <div className="mx-auto flex flex-col gap-1.5 px-3 py-2 sm:px-4">
@@ -222,7 +398,7 @@ export default function App() {
             <div className="grid size-8 shrink-0 place-items-center rounded-lg bg-[#14634e] text-white"><Icon name="tree" width={18} height={18} /></div>
             <h1 className="text-sm font-bold leading-tight tracking-tight text-[#142e26] sm:text-base">Árvore Crono-Genealógica - Asherah</h1>
           </div>
-          <span className="font-display text-base font-semibold tracking-tight text-[#14634e] sm:text-lg">{example ? 'Família Nogueira' : 'Minha árvore familiar'}</span>
+          <span className="font-display text-base font-semibold tracking-tight text-[#14634e] sm:text-lg">{displayFamilyName}</span>
           <div className="flex flex-wrap items-center gap-2" aria-label="Indicadores">
             <StatPill icon="people" value={data.people.length} label="pessoas" tone="bg-[#e4f2eb] text-[#17654e]" />
             <StatPill icon="rings" value={data.marriages.length} label="casamentos" tone="bg-[#f0eafa] text-[#684399]" />
@@ -243,10 +419,26 @@ export default function App() {
       </div>
     </header>
     <main className="mx-auto flex w-full min-w-0 flex-1 flex-col px-2.5 py-2 sm:px-3.5 lg:min-h-0">
-      <Timeline data={data} today={today} selected={selection?.id} open={(id, event) => setSelection({ id, event })} onMarriageColors={setResolvedColors} />
+      {loadingTree ? (
+        <div className="flex flex-1 items-center justify-center rounded-xl border border-[#dbe6e2] bg-white text-sm font-semibold text-[#35564c]">
+          Carregando sua árvore na nuvem…
+        </div>
+      ) : (
+        <Timeline data={data} today={today} selected={selection?.id} open={(id, event) => setSelection({ id, event })} onMarriageColors={setResolvedColors} footerStatus={footerStatus} />
+      )}
     </main>
     {notice && <div role="status" className="fixed right-4 bottom-4 z-50 max-w-[calc(100%-2rem)] rounded-xl bg-[#153e31] px-4 py-3 text-sm font-semibold text-white shadow-xl">{notice}</div>}
     {selected && !editor && <PersonDrawer person={selected} data={data} selectedEvent={selection?.event} marriageColors={resolvedColors} close={() => setSelection(undefined)} edit={setEditor} />}
     {editor && <EditorPanel editor={editor} close={() => setEditor(undefined)} data={data} repository={repository} saved={(next, message) => { setData(next); setEditor(undefined); setNotice(message); if (editor.type === 'import' || editor.type === 'delete') setSelection(undefined) }} />}
+    {cloudModal && cloudRepo && (
+      <CloudOnboardingModal
+        mode={cloudModal}
+        localData={localMigrationData}
+        onLoadSeed={handleLoadSeedToCloud}
+        onMigrateLocal={handleMigrateLocalToCloud}
+        onStartEmpty={() => setNotice('Árvore pronta! Clique em "+ Adicionar pessoa" para começar.')}
+        onClose={() => setCloudModal(null)}
+      />
+    )}
   </div>
 }
