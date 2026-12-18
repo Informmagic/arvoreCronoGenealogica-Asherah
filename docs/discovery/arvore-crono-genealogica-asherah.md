@@ -1,6 +1,6 @@
 # Discovery — Árvore Crono-Genealógica - Asherah
 
-**Status:** DRAFT
+**Status:** PROBLEM_READY
 **Classificacao de Processo:** NORMAL PROCESS
 **Origem:** hibrido (especificacao detalhada do usuario + prototipo funcional Figma Make em `examples/figma/arvoreCronoGenealogica.zip`)
 
@@ -87,7 +87,7 @@ Criar e disponibilizar o aplicativo web interativo **Árvore Crono-Genealógica 
 
 - [x] Usuario revisou a proposta inicial e respondeu às decisões abertas
 - [x] Alteracoes solicitadas foram incorporadas
-- [ ] Aprovação explícita final do usuário para fechar `Gate G0 — PROBLEM READY`
+- [x] Aprovação explícita final do usuário para fechar `Gate G0 — PROBLEM READY`
 - [x] Nao existem perguntas bloqueantes abertas
 
 ### User adjustments
@@ -97,6 +97,6 @@ Criar e disponibilizar o aplicativo web interativo **Árvore Crono-Genealógica 
 
 ## Gate G0 — PROBLEM READY
 
-**Status:** PENDING
+**Status:** APPROVED
 
-**Aprovado pelo usuario:** nao
+**Aprovado pelo usuario:** sim
