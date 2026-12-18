@@ -107,6 +107,19 @@ Evite delegacao para:
 
 ## 4. Checks Locais
 
+### Stack Real e Comandos Verificados (Árvore Crono-Genealógica - Asherah)
+
+- **Diretório da aplicação:** `frontend/` (extraído de `examples/figma/arvoreCronoGenealogica.zip` via `copia_integral_frontend`)
+- **Stack:** React 19, TypeScript 5.7, Vite 8, Tailwind CSS v4, Vitest 5
+- **Comandos reais verificados:**
+
+```bash
+npm --prefix frontend run dev        # servidor local de desenvolvimento (Vite)
+npm --prefix frontend run typecheck  # tsc --noEmit
+npm --prefix frontend run test       # vitest run (testes unitários)
+npm --prefix frontend run build      # vite build (bundle de produção)
+```
+
 Todos os projetos derivados devem expor no root, diretamente ou por delegacao no `Makefile`:
 
 ```bash

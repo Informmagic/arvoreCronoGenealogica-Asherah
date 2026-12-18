@@ -1,0 +1,12 @@
+{
+  "title": "Árvore Crono-Genealógica - Asherah",
+  "language": "pt-BR",
+  "description": "Organize histórias familiares em uma árvore genealógica interativa com linha do tempo, casamentos e descendentes para visualizar relações e eventos ao longo das gerações.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
