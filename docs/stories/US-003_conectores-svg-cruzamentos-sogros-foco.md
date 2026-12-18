@@ -6,7 +6,7 @@
 **Prioridade:** Alta
 **Story Points:** 5
 **Sprint:** Sprint 01
-**Status:** To Do
+**Status:** Review
 **Behavior Change Esperado:** YES
 
 ---
@@ -39,11 +39,11 @@ Nenhum ponto pendente.
 
 ## Criterios de Aceitacao
 
-- [ ] **Criterio 1 (Herança visual e conectores por união — FR07, BR05):** Casais ficam em linhas adjacentes ligados por haste vertical exatamente na data do casamento; cada filho exibe borda esquerda espessa (`6px–8px`) e linha SVG por trás das barras na cor exata da união geradora (incluindo Mateus ligado exclusivamente à 2ª união Carlos+Clara); pessoas-raiz sem pais exibem borda esquerda fina neutra (`2px`).
-- [ ] **Criterio 2 (Distinção cromática em cruzamentos — BR08):** O motor de layout detecta interseções geométricas entre segmentos de conectores SVG de uniões distintas (`marriageIdA !== marriageIdB`). Sempre que duas linhagens que se cruzam tiverem cores visualmente próximas (abaixo de distância cromática mínima), a segunda linhagem recebe deslocamento cromático determinístico que garante distinção clara — refletindo a mesma cor ajustada no conector SVG, na borda esquerda dos filhos dessa união e na legenda de casais (respeitando `colorOverride` já distinto).
-- [ ] **Criterio 3 (Sogros recolhidos e expansão dinâmica — FR08):** Pais de cônjuges (ex.: João Lima e Rosa Teixeira, pais de Beatriz) iniciam recolhidos por padrão sob o botão discreto `+ Ver pais de Beatriz`; ao expandir, o canvas cresce dinamicamente e renderiza os ascendentes e seus conectores coloridos sem colisão cromática com linhas cruzadas.
-- [ ] **Criterio 4 (Modo foco com avós/netos e genros/noras atenuados — FR08):** Ativar foco (hover ou clique no ícone de foco) em uma pessoa destaca toda a sua linhagem vertical direta (pais, avós, bisavós… + cônjuge(s) da pessoa focada + filhos, netos, bisnetos…) e os conectores correspondentes, atenuando os demais ramos em `opacity: 0.22`. Ao focar em um avô/avó (ex.: Antônio), os netos e as linhas conectoras até eles permanecem destacados enquanto genros/noras (Beatriz, Clara, Roberto) permanecem atenuados (`opacity: 0.22`).
-- [ ] **Criterio 5 (Cobertura Vitest — NFR03):** Testes unitários cobrem detecção de interseção entre linhas conectoras, diferenciação cromática `BR08`, expansão/recolhimento de sogros e algoritmo `lineage()` com avós/netos sem incluir genros/noras.
+- [x] **Criterio 1 (Herança visual e conectores por união — FR07, BR05):** Casais ficam em linhas adjacentes ligados por haste vertical exatamente na data do casamento; cada filho exibe borda esquerda espessa (`6px–8px`) e linha SVG por trás das barras na cor exata da união geradora (incluindo Mateus ligado exclusivamente à 2ª união Carlos+Clara); pessoas-raiz sem pais exibem borda esquerda fina neutra (`2px`).
+- [x] **Criterio 2 (Distinção cromática em cruzamentos — BR08):** O motor de layout detecta interseções geométricas entre segmentos de conectores SVG de uniões distintas (`marriageIdA !== marriageIdB`). Sempre que duas linhagens que se cruzam tiverem cores visualmente próximas (abaixo de distância cromática mínima), a segunda linhagem recebe deslocamento cromático determinístico que garante distinção clara — refletindo a mesma cor ajustada no conector SVG, na borda esquerda dos filhos dessa união e na legenda de casais (respeitando `colorOverride` já distinto).
+- [x] **Criterio 3 (Sogros recolhidos e expansão dinâmica — FR08):** Pais de cônjuges (ex.: João Lima e Rosa Teixeira, pais de Beatriz) iniciam recolhidos por padrão sob o botão discreto `+ Ver pais de Beatriz`; ao expandir, o canvas cresce dinamicamente e renderiza os ascendentes e seus conectores coloridos sem colisão cromática com linhas cruzadas.
+- [x] **Criterio 4 (Modo foco com avós/netos e genros/noras atenuados — FR08):** Ativar foco (hover ou clique no ícone de foco) em uma pessoa destaca toda a sua linhagem vertical direta (pais, avós, bisavós… + cônjuge(s) da pessoa focada + filhos, netos, bisnetos…) e os conectores correspondentes, atenuando os demais ramos em `opacity: 0.22`. Ao focar em um avô/avó (ex.: Antônio), os netos e as linhas conectoras até eles permanecem destacados enquanto genros/noras (Beatriz, Clara, Roberto) permanecem atenuados (`opacity: 0.22`).
+- [x] **Criterio 5 (Cobertura Vitest — NFR03):** Testes unitários cobrem detecção de interseção entre linhas conectoras, diferenciação cromática `BR08`, expansão/recolhimento de sogros e algoritmo `lineage()` com avós/netos sem incluir genros/noras.
 
 ---
 
@@ -122,7 +122,7 @@ Base visual em `examples/figma/arvoreCronoGenealogica.zip`.
 
 ## Tasks (Breakdown)
 
-*A detalhar no `/scrumaidev-sprint-planning` e em `docs/tasks/breakdown_US-003.md`.*
+Detalhado e concluído em [breakdown_US-003.md](../tasks/breakdown_US-003.md).
 
 ---
 

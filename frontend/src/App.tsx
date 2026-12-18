@@ -19,10 +19,11 @@ function Stat({ icon, value, label, tone }: { icon: IconName; value: string | nu
   </div>
 }
 
-function LifeBar({ person, data, x, today, open }: { person: Person; data: TreeData; x: (date: string) => number; today: string; open: (event?: string) => void }) {
-  const { segments, events } = personHistory(person, data)
+function LifeBar({ person, data, x, today, open, marriageColors }: { person: Person; data: TreeData; x: (date: string) => number; today: string; open: (event?: string) => void; marriageColors: Map<string, string> }) {
+  const { segments, events } = personHistory(person, data, marriageColors)
   const start = x(person.birth), end = Math.max(start, x(person.death ?? today)), width = end - start
   const parents = data.marriages.find(m => m.id === person.parentMarriageId)
+  const parentColor = parents ? (marriageColors.get(parents.id) ?? marriageColor(parents, data.people)) : undefined
   const marks = events.map(event => ({ ...event, position: x(event.date) - start })).filter(event => event.position >= 0 && event.position <= width)
   const firstStop = Math.min(width, segments[1] ? x(segments[1].date) - start : width, marks[0] ? marks[0].position - 12 : width)
   const inside = firstStop > person.name.length * 7.5 + 25
@@ -36,7 +37,7 @@ function LifeBar({ person, data, x, today, open }: { person: Person; data: TreeD
   const barBackground = stops.length > 1 ? `linear-gradient(to right, ${stops.join(', ')})` : person.color
   const barTitle = `${person.name} · ${formatDate(person.birth)} – ${person.death ? formatDate(person.death) : 'Em vida'}`
   return <div className="absolute top-0 h-11" style={{ left: `calc(var(--labels) + ${start}px)`, width: Math.max(2, width) }}>
-    <div aria-hidden="true" className={`absolute inset-x-0 top-[8px] h-7 rounded-l-[5px] ${person.death ? 'rounded-r-[4px] border-r-2 border-solid border-r-[#172e28]/65' : 'border-r-2 border-dashed border-r-[#213e38]/80'}`} style={{ background: barBackground, backgroundOrigin: 'border-box', borderLeft: `${parents ? 7 : 2}px solid ${parents ? marriageColor(parents, data.people) : '#52645f'}` }}>
+    <div aria-hidden="true" className={`absolute inset-x-0 top-[8px] h-7 rounded-l-[5px] ${person.death ? 'rounded-r-[4px] border-r-2 border-solid border-r-[#172e28]/65' : 'border-r-2 border-dashed border-r-[#213e38]/80'}`} style={{ background: barBackground, backgroundOrigin: 'border-box', borderLeft: `${parents ? 7 : 2}px solid ${parentColor ?? '#52645f'}` }}>
       {inside && <span className="absolute top-1/2 left-2 -translate-y-1/2 whitespace-nowrap text-sm font-semibold" style={{ color: getReadableTextColor(person.color) }}>{person.name}</span>}
     </div>
     <button className={`absolute top-0 left-0 z-10 h-11 rounded-sm text-left focus-visible:outline-[#123b30] ${inside ? 'w-full' : 'w-max min-w-full'}`} title={barTitle} aria-label={`Abrir ficha de ${barTitle}`} onClick={() => open()}>
@@ -61,7 +62,7 @@ function LifeBar({ person, data, x, today, open }: { person: Person; data: TreeD
   </div>
 }
 
-function Timeline({ data, today, selected, open }: { data: TreeData; today: string; selected?: string; open: (id: string, event?: string) => void }) {
+function Timeline({ data, today, selected, open, onMarriageColors }: { data: TreeData; today: string; selected?: string; open: (id: string, event?: string) => void; onMarriageColors?: (colors: Map<string, string>) => void }) {
   const scroll = useRef<HTMLDivElement>(null)
   const grab = useRef<{ id: number; x: number; y: number; left: number; top: number } | null>(null)
   const [available, setAvailable] = useState(1050)
@@ -80,6 +81,7 @@ function Timeline({ data, today, selected, open }: { data: TreeData; today: stri
     return () => obs.disconnect()
   }, [])
   const layout = makeLayout(data, expanded, today, available, zoom)
+  useEffect(() => { onMarriageColors?.(layout.marriageColors) }, [data, expanded, today, available, zoom])
   const selectedFocus = focus ?? hover
   const highlighted = selectedFocus ? lineage(selectedFocus, data) : null
   const yById = new Map(layout.rows.map(row => [row.person.id, row.y + ROW / 2]))
@@ -109,7 +111,7 @@ function Timeline({ data, today, selected, open }: { data: TreeData; today: stri
     </header>
     {legend && <div className="flex flex-wrap gap-x-5 gap-y-2 border-b border-[#dfe8e5] bg-[#f7faf9] px-4 py-3 text-sm text-[#36534b]">
       <span className="font-bold">Cores dos casais</span>
-      {data.marriages.map(m => <span key={m.id} className="inline-flex items-center gap-1.5"><i className="size-3 shrink-0 rounded" style={{ background: marriageColor(m, data.people) }} />{spouseIds(m).map(id => data.people.find(p => p.id === id)?.name.split(' ')[0]).join(' + ')}</span>)}
+      {data.marriages.map(m => <span key={m.id} className="inline-flex items-center gap-1.5"><i className="size-3 shrink-0 rounded" style={{ background: layout.marriageColors.get(m.id) ?? marriageColor(m, data.people) }} />{spouseIds(m).map(id => data.people.find(p => p.id === id)?.name.split(' ')[0]).join(' + ')}</span>)}
       {!data.marriages.length && <span>Nenhum casamento registrado.</span>}
     </div>}
     <div ref={scroll} role="region" aria-label="Canvas cronológico rolável" tabIndex={0} className={`relative min-h-[262px] flex-1 overflow-auto bg-[#F8FAFC] [scrollbar-color:#a9bcb5_#edf3f0] focus-visible:outline-[#14634e] focus-visible:outline-offset-[-2px] max-lg:h-[58dvh] max-lg:flex-none ${drag ? 'touch-none select-none' : ''} ${dragging ? 'cursor-grabbing' : drag ? 'cursor-grab' : ''}`}
@@ -131,7 +133,7 @@ function Timeline({ data, today, selected, open }: { data: TreeData; today: stri
             <path d={`M${layout.todayX} 0v${plotHeight}`} stroke="#3e896d" strokeOpacity=".7" strokeDasharray="4 4" />
             {layout.couples.map(m => {
               const [a, b] = spouseIds(m), y1 = yById.get(a)!, y2 = yById.get(b)!, x1 = layout.x(m.date), mid = (y1 + y2) / 2
-              const color = marriageColor(m, data.people)
+              const color = layout.marriageColors.get(m.id) ?? marriageColor(m, data.people)
               return <g key={m.id} fill="none" stroke={color} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round">
                 <path opacity={highlighted && !(highlighted.has(a) && highlighted.has(b)) ? .22 : .88} d={`M${x1} ${y1}V${y2}`} />
                 {layout.rows.filter(({ person }) => person.parentMarriageId === m.id && (!person.lateral || expanded.has(person.id))).map(({ person, y }) => {
@@ -157,7 +159,7 @@ function Timeline({ data, today, selected, open }: { data: TreeData; today: stri
                 <button type="button" aria-label={`${focus === person.id ? 'Remover foco de' : 'Destacar linhagem de'} ${person.name}`} title="Destacar linhagem" aria-pressed={focus === person.id} onMouseEnter={() => setHover(person.id)} onMouseLeave={() => setHover(undefined)} onClick={() => setFocus(focus === person.id ? undefined : person.id)} className={`grid size-11 shrink-0 place-items-center rounded-md text-[#47695e] hover:bg-[#eaf4ef] ${focus === person.id ? 'bg-[#dcefe4] !text-[#14634e]' : ''}`}><Icon name="focus" width={16} height={16} /></button>
               </div>
               <div className="pointer-events-none absolute inset-0 transition-opacity motion-reduce:transition-none [&_button]:pointer-events-auto" style={{ opacity: muted ? .22 : 1 }} onMouseEnter={() => setHover(person.id)} onMouseLeave={() => setHover(undefined)}>
-                <LifeBar person={person} data={data} x={layout.x} today={today} open={event => open(person.id, event)} />
+                <LifeBar person={person} data={data} x={layout.x} today={today} open={event => open(person.id, event)} marriageColors={layout.marriageColors} />
               </div>
               {toggle && <button type="button" aria-expanded={expanded.has(person.id)} onClick={() => toggleBranch(person.id)} className="pointer-events-auto absolute top-0 z-[13] flex h-11 items-center gap-1 whitespace-nowrap rounded-md text-sm font-semibold text-[#185a47] hover:text-[#092e24]" style={{ left: `calc(var(--labels) + ${Math.max(3, layout.x(person.birth) - 161)}px)`, opacity: muted ? .22 : 1 }}>
                 <span className="flex items-center gap-1 rounded-md border border-[#d9e8e1] bg-[#f2f8f5] px-2 py-0.5"><Icon name={expanded.has(person.id) ? 'chevron' : 'plus'} width={13} height={13} />{expanded.has(person.id) ? 'Recolher pais' : `Ver pais de ${person.name.split(' ')[0]}`}</span>
@@ -182,6 +184,7 @@ export default function App() {
   const [editor, setEditor] = useState<Editor>()
   const [selection, setSelection] = useState<{ id: string; event?: string }>()
   const [notice, setNotice] = useState('')
+  const [resolvedColors, setResolvedColors] = useState<Map<string, string>>(() => new Map())
   const file = useRef<HTMLInputElement>(null)
   useEffect(() => {
     let active = true
@@ -236,14 +239,14 @@ export default function App() {
           <Stat icon="calendar" value={`${firstYear} – ${lastYear}`} label="Período da família" tone="bg-[#f8efdc] text-[#805018]" />
         </div>
       </section>
-      <Timeline data={data} today={today} selected={selection?.id} open={(id, event) => setSelection({ id, event })} />
+      <Timeline data={data} today={today} selected={selection?.id} open={(id, event) => setSelection({ id, event })} onMarriageColors={setResolvedColors} />
       <footer className="flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-1 pb-1 text-sm text-[#4b625b]">
         <span className="inline-flex items-center gap-2"><span className="size-2 rounded-full bg-[#288263]" /> Dados salvos neste navegador</span>
         <span className="inline-flex items-center gap-2"><Icon name="info" width={15} height={15} /> Clique em uma barra para abrir a ficha</span>
       </footer>
     </main>
     {notice && <div role="status" className="fixed right-4 bottom-4 z-50 max-w-[calc(100%-2rem)] rounded-xl bg-[#153e31] px-4 py-3 text-sm font-semibold text-white shadow-xl">{notice}</div>}
-    {selected && !editor && <PersonDrawer person={selected} data={data} selectedEvent={selection?.event} close={() => setSelection(undefined)} edit={setEditor} />}
+    {selected && !editor && <PersonDrawer person={selected} data={data} selectedEvent={selection?.event} marriageColors={resolvedColors} close={() => setSelection(undefined)} edit={setEditor} />}
     {editor && <EditorPanel editor={editor} close={() => setEditor(undefined)} data={data} repository={repository} saved={(next, message) => { setData(next); setEditor(undefined); setNotice(message); if (editor.type === 'import' || editor.type === 'delete') setSelection(undefined) }} />}
   </div>
 }

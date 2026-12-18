@@ -1,5 +1,37 @@
 import { endOfMarriage, spouseIds, type Marriage, type NuclearEvent, type Person, type TreeData } from '../services/treeRepository'
-import { fadeColor, mixPigmentColors } from './colorMix'
+import { colorDistance, distinctLineageColor, fadeColor, MIN_CROSSING_COLOR_DISTANCE, mixPigmentColors } from './colorMix'
+
+export interface LineSegment {
+  x1: number
+  y1: number
+  x2: number
+  y2: number
+}
+
+export function segmentsIntersect(a: LineSegment, b: LineSegment, eps = 1.5): boolean {
+  const aMinX = Math.min(a.x1, a.x2), aMaxX = Math.max(a.x1, a.x2)
+  const aMinY = Math.min(a.y1, a.y2), aMaxY = Math.max(a.y1, a.y2)
+  const bMinX = Math.min(b.x1, b.x2), bMaxX = Math.max(b.x1, b.x2)
+  const bMinY = Math.min(b.y1, b.y2), bMaxY = Math.max(b.y1, b.y2)
+  if (aMaxX + eps < bMinX || bMaxX + eps < aMinX || aMaxY + eps < bMinY || bMaxY + eps < aMinY) return false
+
+  const aHoriz = Math.abs(a.y1 - a.y2) <= eps
+  const aVert = Math.abs(a.x1 - a.x2) <= eps
+  const bHoriz = Math.abs(b.y1 - b.y2) <= eps
+  const bVert = Math.abs(b.x1 - b.x2) <= eps
+
+  if ((aHoriz && bVert) || (aVert && bHoriz)) return true
+  if (aHoriz && bHoriz) return Math.abs(a.y1 - b.y1) <= eps
+  if (aVert && bVert) return Math.abs(a.x1 - b.x1) <= eps
+
+  const cross = (px: number, py: number, qx: number, qy: number, rx: number, ry: number) =>
+    (qx - px) * (ry - py) - (qy - py) * (rx - px)
+  const d1 = cross(a.x1, a.y1, a.x2, a.y2, b.x1, b.y1)
+  const d2 = cross(a.x1, a.y1, a.x2, a.y2, b.x2, b.y2)
+  const d3 = cross(b.x1, b.y1, b.x2, b.y2, a.x1, a.y1)
+  const d4 = cross(b.x1, b.y1, b.x2, b.y2, a.x2, a.y2)
+  return ((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) && ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0))
+}
 
 export const ROW = 44, GROUP = 32, RULER = 46, PAD = 28, LABEL_GUTTER = 170
 const ms = (date: string) => Date.parse(date)
@@ -86,9 +118,69 @@ export function makeLayout(data: TreeData, expanded: Set<string>, today: string,
   const interval = density >= 36 ? 1 : density >= 13 ? 5 : density >= 5 ? 10 : Math.max(20, Math.ceil(60 / density / 10) * 10)
   const ticks = []
   for (let n = Math.ceil(earliest / interval) * interval; n <= latest; n += interval) ticks.push({ year: n, x: x(yearDate(n)) })
-  return { rows, groups, height: y, width, x, ticks, todayX: x(today), couples }
+
+  // BR08: Detecta cruzamentos geométricos entre conectores de linhagens diferentes
+  // e garante cores visivelmente distintas entre uniões cujas linhas se cruzam.
+  const yById = new Map(rows.map(row => [row.person.id, row.y + ROW / 2]))
+  const segmentsByMarriage = new Map<string, LineSegment[]>()
+  for (const m of couples) {
+    const [a, b] = spouseIds(m)
+    const y1 = yById.get(a)
+    const y2 = yById.get(b)
+    if (y1 === undefined || y2 === undefined) continue
+    const x1 = x(m.date)
+    const mid = (y1 + y2) / 2
+    const segs: LineSegment[] = [{ x1, y1, x2: x1, y2 }]
+    for (const row of rows) {
+      const child = row.person
+      if (child.parentMarriageId !== m.id || (child.lateral && !expanded.has(child.id))) continue
+      const x2 = x(child.birth)
+      const y3 = row.y + ROW / 2
+      const elbow = x1 + (x2 - x1) * 0.54
+      segs.push(
+        { x1, y1: mid, x2: elbow, y2: mid },
+        { x1: elbow, y1: mid, x2: elbow, y2: y3 },
+        { x1: elbow, y1: y3, x2, y2: y3 },
+      )
+    }
+    segmentsByMarriage.set(m.id, segs)
+  }
+
+  const crossingPairs: [string, string][] = []
+  const crossingNeighbors = new Map<string, Set<string>>()
+  for (let i = 0; i < couples.length; i++) {
+    const mA = couples[i]
+    const segsA = segmentsByMarriage.get(mA.id) ?? []
+    for (let j = i + 1; j < couples.length; j++) {
+      const mB = couples[j]
+      const segsB = segmentsByMarriage.get(mB.id) ?? []
+      const crosses = segsA.some(sa => segsB.some(sb => segmentsIntersect(sa, sb)))
+      if (crosses) {
+        crossingPairs.push([mA.id, mB.id])
+        if (!crossingNeighbors.has(mA.id)) crossingNeighbors.set(mA.id, new Set())
+        if (!crossingNeighbors.has(mB.id)) crossingNeighbors.set(mB.id, new Set())
+        crossingNeighbors.get(mA.id)!.add(mB.id)
+        crossingNeighbors.get(mB.id)!.add(mA.id)
+      }
+    }
+  }
+
+  const marriageColors = new Map<string, string>(marriages.map(m => [m.id, marriageColor(m, people)]))
+  const assigned = new Set<string>()
+  for (const m of couples) {
+    const base = marriageColors.get(m.id) ?? marriageColor(m, people)
+    const neighbors = [...(crossingNeighbors.get(m.id) ?? [])].filter(id => assigned.has(id))
+    const avoid = neighbors.map(id => marriageColors.get(id)!).filter(Boolean)
+    const collides = avoid.some(other => colorDistance(base, other) < MIN_CROSSING_COLOR_DISTANCE)
+    if (collides) {
+      marriageColors.set(m.id, distinctLineageColor(base, avoid, MIN_CROSSING_COLOR_DISTANCE))
+    }
+    assigned.add(m.id)
+  }
+
+  return { rows, groups, height: y, width, x, ticks, todayX: x(today), couples, marriageColors, crossingPairs }
 }
-export function personHistory(person: Person, data: TreeData) {
+export function personHistory(person: Person, data: TreeData, resolvedMarriageColors?: Map<string, string>) {
   const events: NuclearEvent[] = []
   const segments = [{ date: person.birth, color: person.color }]
   const add = (type: NuclearEvent['type'], date: string | undefined, label: string, relatedPersonId?: string, marriageId?: string) => {
@@ -99,7 +191,7 @@ export function personHistory(person: Person, data: TreeData) {
   for (const m of unions) {
     const spouse = data.people.find(p => spouseIds(m).includes(p.id) && p.id !== person.id)!
     add('casamento', m.date, `Casamento com ${spouse.name}`, spouse.id, m.id)
-    segments.push({ date: m.date, color: marriageColor(m, data.people) })
+    segments.push({ date: m.date, color: resolvedMarriageColors?.get(m.id) ?? marriageColor(m, data.people) })
     const end = endOfMarriage(m, data.people)
     if (end && (!person.death || end <= person.death) && (m.separation === end || spouse.death === end)) {
       const separated = m.separation === end

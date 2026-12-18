@@ -40,3 +40,58 @@ export function getReadableTextColor(bgHex: string) {
   const bg = luminance(bgHex)
   return (bg + 0.05) / (luminance('#0F172A') + 0.05) >= 1.05 / (bg + 0.05) ? '#0F172A' : '#FFFFFF'
 }
+
+export const MIN_CROSSING_COLOR_DISTANCE = 55
+
+const CROSSING_FALLBACK_PALETTE = [
+  '#0F766E', // teal escuro
+  '#C026D3', // fúcsia vibrante
+  '#0369A1', // azul oceano
+  '#B45309', // âmbar queimado
+  '#BE185D', // magenta rubi
+  '#4338CA', // índigo
+  '#15803D', // verde folha
+  '#B91C1C', // carmesim
+  '#0E7490', // ciano profundo
+  '#7C3AED', // violeta vivo
+  '#A16207', // ocre dourado
+  '#1D4ED8', // azul cobalto
+]
+
+export function colorDistance(hexA: string, hexB: string): number {
+  const [h1, s1, l1] = hsl(hexA)
+  const [h2, s2, l2] = hsl(hexB)
+  const hueDiff = Math.min(Math.abs(h1 - h2), 360 - Math.abs(h1 - h2))
+  const avgSat = (s1 + s2) / 2
+  return Math.hypot(hueDiff * (0.4 + 0.6 * avgSat), (l1 - l2) * 140, (s1 - s2) * 60)
+}
+
+/**
+ * Garante que uma linhagem que cruza outras no canvas tenha cor visivelmente
+ * distinta de todas as linhagens cruzadas (BR08), preservando `baseHex` quando
+ * já houver separação suficiente.
+ */
+export function distinctLineageColor(
+  baseHex: string,
+  avoidHexes: string[],
+  minDistance = MIN_CROSSING_COLOR_DISTANCE,
+): string {
+  if (!avoidHexes.length || avoidHexes.every(hex => colorDistance(baseHex, hex) >= minDistance)) {
+    return baseHex
+  }
+  const [baseH, baseS, baseL] = hsl(baseHex)
+  const rotated = [70, -70, 115, -115, 160, -160, 180].map(offset =>
+    hexFromHsl((baseH + offset + 360) % 360, clamp(Math.max(baseS, 0.62)), clamp(Math.min(Math.max(baseL, 0.36), 0.5))),
+  )
+  const candidates = [...CROSSING_FALLBACK_PALETTE, ...rotated]
+  let best = candidates[0]
+  let bestScore = -1
+  for (const candidate of candidates) {
+    const score = Math.min(...avoidHexes.map(hex => colorDistance(candidate, hex)))
+    if (score > bestScore) {
+      bestScore = score
+      best = candidate
+    }
+  }
+  return best
+}

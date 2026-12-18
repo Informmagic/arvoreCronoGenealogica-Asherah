@@ -139,8 +139,8 @@ export function EditorPanel({ editor, data, repository, close, saved }: { editor
   </Frame>
 }
 
-export function PersonDrawer({ person, data, selectedEvent, close, edit }: { person: Person; data: TreeData; selectedEvent?: string; close: () => void; edit: (editor: Editor) => void }) {
-  const { events } = personHistory(person, data)
+export function PersonDrawer({ person, data, selectedEvent, marriageColors, close, edit }: { person: Person; data: TreeData; selectedEvent?: string; marriageColors?: Map<string, string>; close: () => void; edit: (editor: Editor) => void }) {
+  const { events } = personHistory(person, data, marriageColors)
   const unions = data.marriages.filter(m => spouseIds(m).includes(person.id))
   const parentUnion = data.marriages.find(m => m.id === person.parentMarriageId)
   const selectedRef = useRef<HTMLLIElement>(null)
@@ -156,7 +156,7 @@ export function PersonDrawer({ person, data, selectedEvent, close, edit }: { per
     {(parentUnion || unions.length > 0) && <section className="mb-5 rounded-xl border border-[#dce5e4] bg-[#f7faf9] p-4">
       <h3 className="mb-2 text-sm font-bold">Vínculos familiares</h3>
       {parentUnion && <p className="text-sm text-[#405952]">Pais: {data.people.filter(p => spouseIds(parentUnion).includes(p.id)).map(p => p.name).join(' e ')}</p>}
-      {unions.map(m => <p key={m.id} className="mt-2 flex items-center gap-2 text-sm text-[#405952]"><span className="size-2.5 shrink-0 rounded-full" style={{ background: marriageColor(m, data.people) }} />{data.people.find(p => p.id !== person.id && spouseIds(m).includes(p.id))?.name} · {m.status === 'ativo' ? 'União ativa' : m.status === 'separado' ? 'Separação' : 'Viuvez'}</p>)}
+      {unions.map(m => <p key={m.id} className="mt-2 flex items-center gap-2 text-sm text-[#405952]"><span className="size-2.5 shrink-0 rounded-full" style={{ background: marriageColors?.get(m.id) ?? marriageColor(m, data.people) }} />{data.people.find(p => p.id !== person.id && spouseIds(m).includes(p.id))?.name} · {m.status === 'ativo' ? 'União ativa' : m.status === 'separado' ? 'Separação' : 'Viuvez'}</p>)}
     </section>}
     <h3 className="mb-3 font-display text-2xl">Linha do tempo</h3>
     <ol className="ml-3 grid gap-2 border-l border-[#c9dbd4]">
