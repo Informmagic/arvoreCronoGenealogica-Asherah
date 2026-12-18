@@ -69,7 +69,7 @@ export function endOfMarriage(m: Marriage, people: Person[]) {
   return [m.separation, ...people.filter(p => p.id === m.spouseAId || p.id === m.spouseBId).map(p => p.death)].filter((d): d is string => Boolean(d)).sort()[0]
 }
 export function spouseIds(m: Marriage) { return [m.spouseAId, m.spouseBId] }
-function validate(data: TreeData): TreeData {
+export function validateTreeData(data: TreeData): TreeData {
   if (!data || !Array.isArray(data.people) || !Array.isArray(data.marriages)) throw new Error('O JSON deve conter as listas de pessoas e casamentos.')
   const ids = new Set<string>()
   const uuid = (id: string) => typeof id === 'string' && /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(id)
@@ -99,17 +99,32 @@ function validate(data: TreeData): TreeData {
     ...m, status: m.separation ? 'separado' : endOfMarriage(m, data.people) ? 'viuvo' : 'ativo',
   })) }
 }
-const KEY = 'arvore-crono-genealogica:v1'
+export const LOCAL_STORAGE_KEY = 'arvore-crono-genealogica:v1'
+export function hasStoredLocalTree(storage: Pick<Storage, 'getItem'> = globalThis.localStorage): boolean {
+  try {
+    return Boolean(storage.getItem(LOCAL_STORAGE_KEY))
+  } catch {
+    return false
+  }
+}
+export function readStoredLocalTree(storage: Pick<Storage, 'getItem'> = globalThis.localStorage): TreeData | null {
+  try {
+    const raw = storage.getItem(LOCAL_STORAGE_KEY)
+    return raw ? validateTreeData(JSON.parse(raw)) : null
+  } catch {
+    return null
+  }
+}
 function upsert<T extends { id: string }>(items: T[], item: T) { return items.some(x => x.id === item.id) ? items.map(x => x.id === item.id ? item : x) : [...items, item] }
 export class LocalStorageRepository implements TreeRepository {
   constructor(private readonly storage: Pick<Storage, 'getItem' | 'setItem'> = globalThis.localStorage) {}
   async listAll() {
-    const raw = this.storage.getItem(KEY)
-    return raw ? validate(JSON.parse(raw)) : structuredClone(seed)
+    const raw = this.storage.getItem(LOCAL_STORAGE_KEY)
+    return raw ? validateTreeData(JSON.parse(raw)) : structuredClone(seed)
   }
   private write(data: TreeData) {
-    const checked = validate(data)
-    this.storage.setItem(KEY, JSON.stringify(checked))
+    const checked = validateTreeData(data)
+    this.storage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(checked))
     return checked
   }
   async savePerson(person: Person) {

@@ -6,8 +6,8 @@
 **Origem do contexto:** híbrido (`examples/figma/arvoreCronoGenealogica.zip` + Discovery/Requirements aprovados)
 **Confiança do contexto:** alta
 **Contexto processado:** sim
-**Estado operacional:** Sprint 01 concluída (23/23 pts — `US-001` a `US-005`), PR aberto para `main`; pronta para planejamento da Sprint 02
-**Última atualização:** `docs/retrospectives/sprint_01_retro.md`
+**Estado operacional:** Sprint 02 concluída (20/20 pts — `US-006` a `US-010`, Supabase `Asherah-DB` + Auth obrigatório + RLS + Contract Nível 2 + CI GitHub Actions), pronta para Sprint 03
+**Última atualização:** `docs/retrospectives/sprint_02_retro.md`
 
 ## GitHub Planning Defaults
 
@@ -21,7 +21,7 @@
 
 ## Framework Maturity Defaults
 
-- `agileaidev_level`: `1`
+- `agileaidev_level`: `2`
 - `spec_bdd_governance`: `available`
 - `contract_first`: `docs_only`
 - `contract_validation`: `not_configured`
@@ -30,9 +30,9 @@
 - `mock_strategy`: `not_configured`
 - `type_generation`: `not_configured`
 - `ci_contract_gates`: `optional_noop`
-- `frontend_stack`: `React 19 + TypeScript 5.7 + Vite 8 + Tailwind CSS v4 + Vitest`
-- `backend_stack`: `none (local-first)`
-- `database_stack`: `LocalStorage (TreeRepository pronto para PostgreSQL/Supabase)`
+- `frontend_stack`: `React 19 + TypeScript 5.7 + Vite 8 + Tailwind CSS v4 + Vitest + @supabase/supabase-js`
+- `backend_stack`: `Supabase Data API + Auth (sem servidor backend customizado)`
+- `database_stack`: `Supabase PostgreSQL 17 (Asherah-DB, sa-east-1) + RLS + LocalStorage fallback`
 
 ## Agent Delegation Defaults
 
@@ -84,8 +84,8 @@ Após o primeiro /sprint-planning de um projeto derivado, atualizar este manifes
 
 ## Estado Atual do Projeto
 
-- Sprint ativa: **nenhuma** *(Sprint 01 concluída em `docs/retrospectives/sprint_01_retro.md` — 23/23 pts)*
-- Backlog: **atualizado** (`docs/product_backlog.md` — MVP Fase 1 concluído; Fase 2 nuvem/evoluções pronta para priorização)
-- Próximo passo sugerido: revisar e fazer merge do PR da Sprint 01 no GitHub; depois planejar Sprint 02 via `/scrumaidev-scope-idea` ou `/scrumaidev-sprint-planning`
+- Sprint ativa: **nenhuma** *(Sprint 02 concluída em `docs/retrospectives/sprint_02_retro.md` — 20/20 pts; 43 pts acumulados em 2 sprints)*
+- Backlog: **atualizado** (`docs/product_backlog.md` — Fases 1 e 2 concluídas; Fase 3 pronta para priorização)
+- Próximo passo sugerido: iniciar planejamento da Sprint 03 via `/scrumaidev-scope-idea` ou `/scrumaidev-sprint-planning` (ex.: multi-árvores, exportação visual PNG/SVG/PDF ou deploy HTTPS)
 
 > Atualize apenas ao final de cada sprint ou mudança relevante. Evite atualizações desnecessárias.

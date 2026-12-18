@@ -110,7 +110,9 @@ Evite delegacao para:
 ### Stack Real e Comandos Verificados (Árvore Crono-Genealógica - Asherah)
 
 - **Diretório da aplicação:** `frontend/` (extraído de `examples/figma/arvoreCronoGenealogica.zip` via `copia_integral_frontend`)
-- **Stack:** React 19, TypeScript 5.7, Vite 8, Tailwind CSS v4, Vitest 5
+- **Stack:** React 19, TypeScript 5.7, Vite 8, Tailwind CSS v4, Vitest 5, `@supabase/supabase-js`
+- **CI Automatizado:** `.github/workflows/frontend-ci.yml` (disparado em `push`/`pull_request` para `main`, executando `npm ci`, `typecheck`, `test`, `build`)
+- **Banco em Nuvem:** Supabase PostgreSQL 17 (`Asherah-DB`, `sa-east-1`, migrations em `database/migrations/`, Contract Nível 2 em `docs/contracts/supabase_tree_repository.yaml`)
 - **Comandos reais verificados:**
 
 ```bash

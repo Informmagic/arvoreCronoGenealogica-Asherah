@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isDate, LocalStorageRepository, seed, type Marriage, type Person } from './treeRepository'
+import { hasStoredLocalTree, isDate, LocalStorageRepository, readStoredLocalTree, seed, type Marriage, type Person } from './treeRepository'
 
 function createMemoryStorage() {
   const map = new Map<string, string>()
@@ -141,5 +141,22 @@ describe('US-005 — TreeRepository (LocalStorageRepository), validações e Imp
         status: 'ativo',
       }),
     ).rejects.toThrow(/união ativa/i)
+  })
+
+  it('US-010: detecta e lê dados locais elegíveis para migração para a nuvem com segurança', async () => {
+    const storage = createMemoryStorage()
+    expect(hasStoredLocalTree(storage)).toBe(false)
+    expect(readStoredLocalTree(storage)).toBeNull()
+
+    const repo = new LocalStorageRepository(storage)
+    await repo.savePerson({
+      id: '77777777-7777-4777-8777-777777777777',
+      name: 'Migrável Local',
+      birth: '1995-05-05',
+      color: '#0F766E',
+    })
+    expect(hasStoredLocalTree(storage)).toBe(true)
+    const parsed = readStoredLocalTree(storage)
+    expect(parsed?.people).toHaveLength(16)
   })
 })

@@ -1,0 +1,228 @@
+openapi: 3.1.0
+info:
+  title: Asherah Supabase TreeRepository Boundary Contract
+  version: 1.0.0
+  summary: Contrato governado (Nível ScrumAIDev 2) entre o frontend React e o Supabase (Asherah-DB)
+  description: >
+    Define as entidades persistidas no PostgreSQL 17 (public.trees, public.people, public.marriages),
+    a RPC transacional public.replace_user_tree (SECURITY INVOKER), as garantias de RLS por auth.uid()
+    e os códigos de erro observáveis padronizados com docs/contracts/error_standard.yaml.
+jsonSchemaDialect: https://json-schema.org/draft/2020-12/schema
+
+x-scrumaidev:
+  level: 2
+  stories:
+    - US-007
+    - US-008
+    - US-009
+    - US-010
+  supabase_project:
+    name: Asherah-DB
+    region: sa-east-1
+    organization: Informmagic
+  security:
+    auth_provider: Supabase Auth (email/password)
+    client_key_type: publishable
+    rls_enforced_tables:
+      - public.trees
+      - public.people
+      - public.marriages
+    rpc_security: SECURITY INVOKER with search_path = ''
+
+components:
+  schemas:
+    TreeRecord:
+      type: object
+      additionalProperties: false
+      required: [id, user_id, name, is_default, created_at, updated_at]
+      properties:
+        id:
+          type: string
+          format: uuid
+        user_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        is_default:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    PersonRecord:
+      type: object
+      additionalProperties: false
+      required: [id, tree_id, user_id, name, birth, color, is_lateral]
+      properties:
+        id:
+          type: string
+          format: uuid
+        tree_id:
+          type: string
+          format: uuid
+        user_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          minLength: 1
+          maxLength: 120
+        birth:
+          type: string
+          format: date
+        death:
+          type: [string, "null"]
+          format: date
+        color:
+          type: string
+          pattern: "^#[0-9A-Fa-f]{6}$"
+        parent_marriage_id:
+          type: [string, "null"]
+          format: uuid
+        is_lateral:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    MarriageRecord:
+      type: object
+      additionalProperties: false
+      required: [id, tree_id, user_id, spouse_a_id, spouse_b_id, marriage_date, status]
+      properties:
+        id:
+          type: string
+          format: uuid
+        tree_id:
+          type: string
+          format: uuid
+        user_id:
+          type: string
+          format: uuid
+        spouse_a_id:
+          type: string
+          format: uuid
+        spouse_b_id:
+          type: string
+          format: uuid
+        marriage_date:
+          type: string
+          format: date
+        separation_date:
+          type: [string, "null"]
+          format: date
+        color_override:
+          type: [string, "null"]
+          pattern: "^#[0-9A-Fa-f]{6}$"
+        status:
+          type: string
+          enum: [ativo, separado, viuvo]
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    ReplaceUserTreeInput:
+      type: object
+      additionalProperties: false
+      required: [p_tree_id, p_people, p_marriages]
+      properties:
+        p_tree_id:
+          type: string
+          format: uuid
+        p_people:
+          type: array
+          items:
+            type: object
+            required: [id, name, birth, color]
+            properties:
+              id: { type: string, format: uuid }
+              name: { type: string, minLength: 1, maxLength: 120 }
+              birth: { type: string, format: date }
+              death: { type: [string, "null"], format: date }
+              color: { type: string, pattern: "^#[0-9A-Fa-f]{6}$" }
+              parent_marriage_id: { type: [string, "null"], format: uuid }
+              is_lateral: { type: boolean }
+        p_marriages:
+          type: array
+          items:
+            type: object
+            required: [id, spouse_a_id, spouse_b_id, marriage_date, status]
+            properties:
+              id: { type: string, format: uuid }
+              spouse_a_id: { type: string, format: uuid }
+              spouse_b_id: { type: string, format: uuid }
+              marriage_date: { type: string, format: date }
+              separation_date: { type: [string, "null"], format: date }
+              color_override: { type: [string, "null"], pattern: "^#[0-9A-Fa-f]{6}$" }
+              status: { type: string, enum: [ativo, separado, viuvo] }
+
+    RepositoryError:
+      $ref: "./error_standard.yaml#/components/schemas/ProblemDetails"
+
+x-operations:
+  ensureDefaultTree:
+    description: Busca a árvore padrão (is_default = true) do usuário autenticado ou cria uma atomicamente.
+    tables: [public.trees]
+    errors: [AUTH_REQUIRED, TREE_ACCESS_DENIED, TREE_SYNC_FAILED]
+  listAll:
+    description: Lista people e marriages da árvore padrão do usuário autenticado (ordenados deterministicamente).
+    tables: [public.trees, public.people, public.marriages]
+    errors: [AUTH_REQUIRED, TREE_ACCESS_DENIED, TREE_SYNC_FAILED]
+  savePerson:
+    description: Valida o estado completo da árvore e persiste (upsert) o registro em public.people.
+    tables: [public.people]
+    errors: [AUTH_REQUIRED, TREE_VALIDATION_ERROR, TREE_ACCESS_DENIED, TREE_SYNC_FAILED]
+  saveMarriage:
+    description: Valida o estado completo, persiste eventual newSpouse e realiza upsert em public.marriages.
+    tables: [public.people, public.marriages]
+    errors: [AUTH_REQUIRED, TREE_VALIDATION_ERROR, TREE_ACCESS_DENIED, TREE_SYNC_FAILED]
+  deletePerson:
+    description: Remove pessoa (casamentos em cascata e parent_marriage_id de filhos limpo via ON DELETE SET NULL).
+    tables: [public.people, public.marriages]
+    errors: [AUTH_REQUIRED, TREE_ACCESS_DENIED, TREE_SYNC_FAILED]
+  importJson:
+    description: Valida JSON/schema no cliente e substitui integralmente a árvore via RPC transacional replace_user_tree.
+    rpc: public.replace_user_tree
+    errors: [AUTH_REQUIRED, TREE_IMPORT_INVALID_JSON, TREE_VALIDATION_ERROR, TREE_ACCESS_DENIED, TREE_SYNC_FAILED]
+
+x-error-codes:
+  AUTH_REQUIRED:
+    status: 401
+    title: Autenticação necessária
+    detail: Sua sessão expirou ou não está ativa. Entre novamente para continuar.
+  AUTH_INVALID_CREDENTIALS:
+    status: 401
+    title: Credenciais inválidas
+    detail: E-mail ou senha incorretos. Verifique os dados e tente novamente.
+  AUTH_EMAIL_CONFIRMATION_PENDING:
+    status: 403
+    title: Confirmação de e-mail pendente
+    detail: Verifique sua caixa de entrada e confirme o e-mail antes de entrar.
+  TREE_VALIDATION_ERROR:
+    status: 422
+    title: Regra de validação violada
+    detail: Os dados informados violam uma restrição genealógica ou cronológica.
+  TREE_IMPORT_INVALID_JSON:
+    status: 400
+    title: Arquivo JSON inválido
+    detail: O arquivo informado não contém um JSON válido de árvore crono-genealógica.
+  TREE_ACCESS_DENIED:
+    status: 403
+    title: Acesso negado à árvore
+    detail: Você não tem permissão para acessar ou modificar esta árvore.
+  TREE_SYNC_FAILED:
+    status: 500
+    title: Falha ao sincronizar com a nuvem
+    detail: Não foi possível sincronizar os dados com o Supabase no momento. Tente novamente.
