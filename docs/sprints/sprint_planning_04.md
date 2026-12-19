@@ -6,7 +6,7 @@
 **Sprint Goal:** Dotar a Asherah de memória visual segura em bucket privado no Supabase Storage (`tree-media` + `media_items` + RLS + compressão client-side + avatar e galeria), calculadora de parentesco em `pt-BR` com tempo de convivência, busca rápida com salto/foco, filtros, estatísticas da família e faixa opcional de marcos históricos na régua cronológica.  
 **GitHub Project:** -  
 **GitHub Sprint Iteration:** -  
-**GitHub Sprint Milestone:** `Sprint: Sprint 04` *(a publicar via `/publish-github-planning`)*  
+**GitHub Sprint Milestone:** [Sprint: Sprint 04 (#4)](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/milestone/4)  
 
 ---
 
@@ -33,8 +33,8 @@
 ### [US-016] Contract Storage/Media, Migration `004`, Compressão e Serviço de Mídia
 
 - **Prioridade:** Alta
-- **GitHub Epic Issue:** - *(EPIC-005 a publicar)*
-- **GitHub US Issue:** -
+- **GitHub Epic Issue:** [#23](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/23)
+- **GitHub US Issue:** [#24](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/24)
 - **Story Points:** 5
 - **Assignee:** Informmagic / Antigravity
 - **Nivel ScrumAIDev:** 2
@@ -50,8 +50,8 @@
 ### [US-017] UI de Avatar Circular e Galeria de Memórias
 
 - **Prioridade:** Alta
-- **GitHub Epic Issue:** - *(EPIC-005 a publicar)*
-- **GitHub US Issue:** -
+- **GitHub Epic Issue:** [#23](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/23)
+- **GitHub US Issue:** [#25](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/25)
 - **Story Points:** 5
 - **Assignee:** Informmagic / Antigravity
 - **Nivel ScrumAIDev:** 2
@@ -66,8 +66,8 @@
 ### [US-018] Calculadora de Parentesco em `pt-BR` e Tempo de Convivência
 
 - **Prioridade:** Alta
-- **GitHub Epic Issue:** - *(EPIC-005 a publicar)*
-- **GitHub US Issue:** -
+- **GitHub Epic Issue:** [#23](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/23)
+- **GitHub US Issue:** [#26](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/26)
 - **Story Points:** 5
 - **Assignee:** Informmagic / Antigravity
 - **Nivel ScrumAIDev:** 1
@@ -82,8 +82,8 @@
 ### [US-019] Busca Rápida com Salto/Foco, Filtros, Estatísticas e Marcos Históricos
 
 - **Prioridade:** Alta
-- **GitHub Epic Issue:** - *(EPIC-005 a publicar)*
-- **GitHub US Issue:** -
+- **GitHub Epic Issue:** [#23](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/23)
+- **GitHub US Issue:** [#27](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/27)
 - **Story Points:** 5
 - **Assignee:** Informmagic / Antigravity
 - **Nivel ScrumAIDev:** 1

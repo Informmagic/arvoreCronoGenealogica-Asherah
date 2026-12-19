@@ -1,8 +1,8 @@
 # User Story: [US-016] Contract Storage/Media, Migration 004 (tree-media + media_items + RLS), Compressão e Serviço de Mídia
 
 **Epic:** EPIC-005 — Memória Visual Segura (Supabase Storage), Busca, Parentesco & Contexto Histórico (Onda 2)  
-**GitHub Epic Issue:** -  
-**GitHub US Issue:** -  
+**GitHub Epic Issue:** [#23](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/23)  
+**GitHub US Issue:** [#24](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/24)  
 **Prioridade:** Alta  
 **Story Points:** 5  
 **Sprint:** Sprint 04  

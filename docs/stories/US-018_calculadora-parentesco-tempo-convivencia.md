@@ -1,8 +1,8 @@
 # User Story: [US-018] Calculadora de Parentesco em pt-BR e Tempo de Convivência
 
 **Epic:** EPIC-005 — Memória Visual Segura (Supabase Storage), Busca, Parentesco & Contexto Histórico (Onda 2)  
-**GitHub Epic Issue:** -  
-**GitHub US Issue:** -  
+**GitHub Epic Issue:** [#23](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/23)  
+**GitHub US Issue:** [#26](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/26)  
 **Prioridade:** Alta  
 **Story Points:** 5  
 **Sprint:** Sprint 04  

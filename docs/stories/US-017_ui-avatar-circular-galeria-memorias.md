@@ -1,8 +1,8 @@
 # User Story: [US-017] UI de Avatar Circular e Galeria de Memórias (Retratos e Certidões)
 
 **Epic:** EPIC-005 — Memória Visual Segura (Supabase Storage), Busca, Parentesco & Contexto Histórico (Onda 2)  
-**GitHub Epic Issue:** -  
-**GitHub US Issue:** -  
+**GitHub Epic Issue:** [#23](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/23)  
+**GitHub US Issue:** [#25](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/25)  
 **Prioridade:** Alta  
 **Story Points:** 5  
 **Sprint:** Sprint 04  

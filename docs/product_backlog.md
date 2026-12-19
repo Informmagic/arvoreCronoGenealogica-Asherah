@@ -102,16 +102,16 @@ Use `Spec`, `Contract` e `BDD` para rastrear os artefatos tecnicos quando a User
 **Objetivo:** Adicionar foto de perfil (avatar) e galeria de memórias em bucket privado `tree-media` com RLS + compressão client-side, calculadora de parentesco em `pt-BR` + tempo de convivência, faixa opcional de marcos históricos na régua, busca com salto/foco, filtros e painel de estatísticas da família.  
 **Valor de negocio:** Alto  
 **Estimativa:** 20 pontos  
-**GitHub Epic Issue:** -  
+**GitHub Epic Issue:** [#23](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/23)  
 
 ##### User Stories
 
 | ID | Issue | Titulo | Story Points | Status | Sprint | Requisitos | Spec | Contract | BDD |
 |----|-------|--------|--------------|--------|--------|------------|------|----------|-----|
-| [US-016](stories/US-016_contract-storage-migration-004-compressao-midia.md) | - | Contract Storage/Media, Migration `004` (bucket privado `tree-media`, RLS em `storage.objects`, tabela `media_items`), compressão client-side e testes | 5 | To Do | Sprint 04 | FR26, BR20, NFR13, NFR14, NFR16, NFR18 | - | docs/contracts/supabase_tree_repository.yaml | - |
-| [US-017](stories/US-017_ui-avatar-circular-galeria-memorias.md) | - | UI de Foto de Perfil (avatar circular na coluna esquerda/drawer) e Galeria de Memórias (retratos/certidões com data, legenda e zoom) | 5 | To Do | Sprint 04 | FR26, BR19, BR20, NFR14, NFR17 | - | docs/contracts/supabase_tree_repository.yaml | - |
-| [US-018](stories/US-018_calculadora-parentesco-tempo-convivencia.md) | - | Calculadora de Parentesco em `pt-BR` (BFS com múltiplos caminhos) e "Tempo de Convivência" simultânea entre duas pessoas | 5 | To Do | Sprint 04 | FR27, BR17, BR19, NFR18 | - | - | - |
-| [US-019](stories/US-019_busca-filtros-estatisticas-marcos-historicos.md) | - | Busca rápida com salto/foco no canvas, filtros rápidos, painel de estatísticas da família e faixa opcional de Marcos Históricos na régua | 5 | To Do | Sprint 04 | FR28, FR29, BR16, BR19, NFR17, NFR18 | - | - | - |
+| [US-016](stories/US-016_contract-storage-migration-004-compressao-midia.md) | [#24](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/24) | Contract Storage/Media, Migration `004` (bucket privado `tree-media`, RLS em `storage.objects`, tabela `media_items`), compressão client-side e testes | 5 | To Do | Sprint 04 | FR26, BR20, NFR13, NFR14, NFR16, NFR18 | - | docs/contracts/supabase_tree_repository.yaml | - |
+| [US-017](stories/US-017_ui-avatar-circular-galeria-memorias.md) | [#25](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/25) | UI de Foto de Perfil (avatar circular na coluna esquerda/drawer) e Galeria de Memórias (retratos/certidões com data, legenda e zoom) | 5 | To Do | Sprint 04 | FR26, BR19, BR20, NFR14, NFR17 | - | docs/contracts/supabase_tree_repository.yaml | - |
+| [US-018](stories/US-018_calculadora-parentesco-tempo-convivencia.md) | [#26](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/26) | Calculadora de Parentesco em `pt-BR` (BFS com múltiplos caminhos) e "Tempo de Convivência" simultânea entre duas pessoas | 5 | To Do | Sprint 04 | FR27, BR17, BR19, NFR18 | - | - | - |
+| [US-019](stories/US-019_busca-filtros-estatisticas-marcos-historicos.md) | [#27](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/27) | Busca rápida com salto/foco no canvas, filtros rápidos, painel de estatísticas da família e faixa opcional de Marcos Históricos na régua | 5 | To Do | Sprint 04 | FR28, FR29, BR16, BR19, NFR17, NFR18 | - | - | - |
 
 ---
 
