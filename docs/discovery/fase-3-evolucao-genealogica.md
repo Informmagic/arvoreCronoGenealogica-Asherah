@@ -70,7 +70,7 @@ Entregar todas as **12 frentes aprovadas** de maneira incremental, testada e seg
 ### IN (Todas as 12 frentes aprovadas — organizadas em 4 Ondas Incrementais / Sprints 03 a 06)
 
 - **Onda 1 (sugestão: Sprint 03 — Identidade Genealógica, Inteligência Cronológica & Code-Splitting):**
-  1. **Item 1:** Nome de nascimento (solteira/o), nome de casada(o) (suportando múltiplos casamentos) e apelido/nome de exibição.
+  1. **Item 1:** Nome de nascimento (solteira/o), nome de casada(o) (suportando múltiplos casamentos) e apelido/nome de exibição; além de **filiação por genitor único** (*filho natural* / mãe ou pai solo), **tipos de união** (`casamento`, `união estável`, `relação não conjugal / biológica sem mistura na barra`) e **filiação registral/socioafetiva/adotiva** opcional.
   2. **Item 2:** Datas parciais e aproximadas (`exact`, `year_only`, `approx`, `before`, `after`) com posicionamento proporcional e sinalização discreta na barra.
   3. **Item 3:** Locais (nascimento, casamento, óbito), profissão, notas biográficas e referências de fontes documentais.
   4. **Item 4:** Inteligência cronológica na ficha de detalhes (idade da pessoa em cada evento, idade do pai e da mãe no nascimento do filho, duração de casamentos/viuvez/intervalos).
@@ -158,6 +158,7 @@ Entregar todas as **12 frentes aprovadas** de maneira incremental, testada e seg
 - **Q1:** Opção A aprovada (link secreto revogável sem login + toggle opcional de ocultação de dados/fotos de pessoas vivas).
 - **Q2:** Opção A aprovada (nome atual/casada(o) ou preferido na barra + *"nascida [Nome de Solteira]"* no tooltip/ficha + marco de mudança no casamento).
 - **Q3:** Fatiamento nas 4 ondas (Sprints 03 → 06) confirmado; deploy inicial via **GitHub Pages** (preparado com `VITE_BASE_PATH` para futura migração limpa para **Cloudflare Pages**).
+- **Adendo Genealógico Real (2026-12-19):** Incorporado à Onda 1 suporte a: (1) filiação por genitor único (*filho natural* / paternidade não declarada), (2) tipos de união (`casamento`, `união estável` e `relação não conjugal / biológica` sem alterar a cor da barra dos genitores, com linha tracejada RYB para o filho) e (3) vínculo opcional de filiação registral/socioafetiva/adotiva.
 
 ---
 

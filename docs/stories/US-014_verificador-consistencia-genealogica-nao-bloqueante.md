@@ -21,7 +21,7 @@
 
 Inspirado no *Consistency Checker* do MyHeritage e *Data Problems* do FamilySearch. Implementado em módulo puro `frontend/src/utils/consistencyChecker.ts` e exposto na toolbar do canvas como um botão/badge discreto (ex.: ícone de alerta com contagem; verde/neutro quando `0`), preservando 100% do cabeçalho compacto e `ROW = 39px` (`NFR17`).
 
-**Requisitos rastreados:** `FR24`, `BR18`, `BR19`, `NFR17`, `NFR18`.
+**Requisitos rastreados:** `FR24`, `FR33`, `BR18`, `BR19`, `BR24`, `NFR17`, `NFR18`.
 
 ### Pontos de Esclarecimento
 
@@ -35,7 +35,7 @@ Nenhum ponto pendente.
   1. Filho nascido antes ou menos de 12 anos após o nascimento de pai ou mãe;
   2. Genitor com mais de 55 anos (ou pai > 75 anos / mãe > 55 anos — regra clara para qualquer genitor > 55 anos com texto contextual) no nascimento de um filho;
   3. Filho nascido após o óbito de um dos pais (tolerando até 10 meses pós-óbito apenas quando indicado ou alertando claramente `nascido após o óbito de [Genitor]`);
-  4. Casamento com idade inferior a 14 anos ou após o óbito de um dos cônjuges;
+  4. Casamento ou união estável com idade inferior a 14 anos ou após o óbito de um dos cônjuges *(nunca dispara falso alerta de casamento para `relacionamento_nao_conjugal`, conforme `BR24`)*;
   5. Pessoa marcada como "em vida" com mais de 115 anos em relação a hoje;
   6. Separação com data igual ou anterior à data do casamento (caso apareça em importação legada).
 - [ ] **Criterio 2 (Não bloqueante — `BR18`):** Alertas genealógicos nunca impedem salvar ou visualizar pessoas/casamentos (apenas as `CHECK` constraints estritas de `BR11` seguem bloqueantes).

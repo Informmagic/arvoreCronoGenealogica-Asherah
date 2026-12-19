@@ -21,7 +21,7 @@
 
 Esta é uma das funcionalidades-âncora pedidas diretamente pelo Product Owner (inspirada na visão de linha do tempo do MyHeritage, FamilySearch e MacFamilyTree). Todo o cálculo vive em um módulo puro e testável `frontend/src/utils/chronologyStats.ts`, respeitando rigorosamente `BR17` (prefixo `~` quando qualquer data envolvida for parcial/aproximada) e `BR19` (enriquecimento na ficha lateral, mantendo os marcos dentro da barra estritamente nucleares).
 
-**Requisitos rastreados:** `FR23`, `BR17`, `BR19`, `NFR18`.
+**Requisitos rastreados:** `FR23`, `FR33`, `BR17`, `BR19`, `BR24`, `NFR18`.
 
 ### Pontos de Esclarecimento
 
@@ -31,7 +31,7 @@ Nenhum ponto pendente.
 
 ## Criterios de Aceitacao
 
-- [ ] **Criterio 1 (Idade dos pais no nascimento do filho — ficha do filho e dos pais):** Ao abrir a ficha de um filho com pais cadastrados, o evento de nascimento exibe claramente a idade do pai e da mãe naquela data (ex.: *"No nascimento de Carlos, Antônio tinha 28 anos e Helena tinha 23 anos"*). Ao abrir a ficha de um pai ou mãe, o marco de nascimento do filho também informa a idade daquele genitor e do cônjuge naquele dia.
+- [ ] **Criterio 1 (Idade dos pais no nascimento do filho — ficha do filho e dos pais):** Ao abrir a ficha de um filho com pais cadastrados (união de 2 genitores ou **genitor único / filho natural**), o evento de nascimento exibe claramente a idade do(s) genitor(es) naquela data (ex.: *"No nascimento de Carlos, Antônio tinha 28 anos e Helena tinha 23 anos"*, ou *"Filha natural de [Mãe] — aos 14 anos (paternidade não declarada)"*), além de indicar eventual filiação registral/socioafetiva/adotiva quando preenchida. Ao abrir a ficha de um pai ou mãe, o marco de nascimento do filho também informa a idade daquele genitor (e do outro genitor, se houver) naquele dia.
 - [ ] **Criterio 2 (Idade da pessoa em cada marco nuclear):** Cada evento da linha do tempo vertical do drawer (casamento, separação, viuvez, nascimento de filho, falecimento de pai/mãe/cônjuge/filho, óbito próprio e idade atual se vivo) exibe a idade calculada da pessoa na data do evento (ex.: *"aos 26 anos"*, *"aos 82 anos"*).
 - [ ] **Criterio 3 (Durações e intervalos familiares):** A ficha exibe duração de cada casamento (até separação, viuvez, óbito ou hoje — ex.: *"56 anos de casamento"*), tempo em viuvez/separação (ex.: *"12 anos de viuvez"*), diferença de idade entre cônjuges e, quando houver mudança de sobrenome no casamento (`FR20`), destaca essa transição no marco correspondente.
 - [ ] **Criterio 4 (Tratamento honesto de datas aproximadas — `BR17`):** Quando qualquer uma das duas datas usadas no cálculo tiver precisão diferente de `exact`, o resultado exibe o prefixo `~` (ex.: *"~28 anos"*), sem inventar meses/dias inexatos.

@@ -25,6 +25,10 @@ Consolidar os requisitos funcionais, regras de negócio, requisitos não funcion
   - duração de casamentos, tempo de viuvez/separação e diferença de idade entre cônjuges e irmãos.
 - **FR24 — Verificador de Consistência Genealógica (não bloqueante):** Analisar a árvore em tempo real e exibir um indicador discreto com lista clicável de alertas cronológicos (filho nascido antes ou `< 12` anos após pai/mãe; mãe `> 55` anos no nascimento; filho nascido após óbito da mãe ou `> 10` meses após óbito do pai; casamento `< 14` anos ou após óbito de um cônjuge; pessoa em vida `> 115` anos; separação `<=` casamento), navegando direto para a ficha da pessoa ao clicar no alerta.
 - **FR25 — Code-splitting no build Vite:** Configurar `build.rollupOptions.output.manualChunks` em `frontend/vite.config.ts` separando `vendor-react`, `vendor-supabase` e código da aplicação (mais carregamento sob demanda de painéis pesados quando aplicável) para manter todos os chunks abaixo de `500 kB`.
+- **FR33 — Filiação por Genitor Único, Tipos de União e Filiação Registral/Socioafetiva/Adotiva:**
+  - **Genitor único (`singleParentId`):** permitir vincular uma pessoa diretamente a **apenas 1 genitor** (ex.: mãe solo / *"filho(a) natural"* sem pai declarado na certidão), sem exigir casamento ou genitor fictício; a linha conectora SVG parte direto da barra desse genitor na cor individual dele e a borda esquerda espessa do filho herda essa cor com marcação discreta.
+  - **Tipo de união (`unionType`):** classificar cada vínculo em `marriages` como `'casamento'` (padrão), `'uniao_estavel'` ou `'relacionamento_nao_conjugal'` (relação extraconjugal, relacionamento pontual ou pai biológico conhecido sem casamento). No tipo `'relacionamento_nao_conjugal'`, a data é opcional, as barras dos genitores **não** misturam cores nem perdem a cor de eventual casamento oficial em curso, e o filho conecta-se por **linha SVG tracejada** na cor misturada RYB dos dois genitores biológicos.
+  - **Filiação biológica vs. registral/socioafetiva/adotiva (`filiationType` + `raisedByMarriageId` / `raisedByPersonId` opcionais):** permitir registrar na ficha se a filiação principal é `'biologica'` (padrão), `'adotiva'`, `'socioafetiva'` ou `'registral'`, bem como indicar opcionalmente um casamento/pessoa que criou ou registrou o filho (ex.: marido oficial que criou o filho de relação extraconjugal).
 
 ### Onda 2 (Sprint 04 — Memória Visual Segura, Busca, Parentesco & Contexto Histórico)
 - **FR26 — Foto de perfil (avatar) e Galeria de Memórias (Supabase Storage privado):** Permitir enviar, visualizar em modal ampliado, editar data/legenda e excluir: (a) 1 foto de perfil circular por pessoa (exibida no lugar das iniciais na coluna esquerda e no topo da ficha) e (b) galeria de retratos/documentos por pessoa ou casamento, armazenados em bucket privado `tree-media` no `Asherah-DB` e indexados em `public.media_items` com RLS.
@@ -57,6 +61,11 @@ Consolidar os requisitos funcionais, regras de negócio, requisitos não funcion
   - A leitura por parentes ocorre exclusivamente via RPC dedicada `public.get_shared_tree(p_token text)` (`SECURITY DEFINER`, `SET search_path = ''`, `GRANT EXECUTE TO anon, authenticated`), que retorna **apenas** a árvore correspondente ao token ativo, remove `user_id`/e-mail do dono e, quando `hide_living_details = true`, aplica o mascaramento **no servidor PostgreSQL** (ocultando datas exatas, locais, profissão, notas, fontes e fotos de pessoas sem `death`, exibindo rótulo discreto `"Pessoa em vida"` ou apenas primeiro nome/iniciais + ano aproximado).
 - **BR22 — Retrocompatibilidade de Schema, RPC e JSON:** Novas colunas em `people` e `marriages` são anuláveis ou possuem default seguro; `replace_user_tree` aceita payloads tanto no formato v1 (Sprint 01/02) quanto v2 (enriquecido); arquivos JSON exportados nas Sprints 01–02 continuam importáveis sem perda.
 - **BR23 — Integridade de múltiplas árvores:** Todo usuário autenticado mantém ao menos 1 árvore ativa; excluir a árvore padrão (`is_default = true`) promove outra árvore restante para padrão (ou cria uma árvore padrão vazia); todas as operações CRUD/import/export respeitam o `tree_id` ativo.
+- **BR24 — Regras de Filiação Real, Não Mistura em Relação Não Conjugal e Consistência:**
+  - Uma pessoa pode ter `parent_marriage_id` **ou** `single_parent_id` (mutuamente exclusivos via `CHECK (NOT (parent_marriage_id IS NOT NULL AND single_parent_id IS NOT NULL))`), e `single_parent_id <> id`.
+  - Em `marriages`, `union_type IN ('casamento', 'uniao_estavel', 'relacionamento_nao_conjugal')`; `marriage_date` é obrigatória para `'casamento'` e `'uniao_estavel'`, e **anulável** para `'relacionamento_nao_conjugal'` (onde `status` não dispara transição de viuvez/separação na barra dos genitores).
+  - Apenas `'casamento'` e `'uniao_estavel'` aplicam mistura RYB sobre a barra dos cônjuges e haste vertical conjugal; `'relacionamento_nao_conjugal'` nunca sobrescreve a cor da barra dos genitores e desenha conector tracejado na cor misturada RYB para o filho.
+  - O Verificador de Consistência (`FR24`) só aplica o alerta de *"casamento antes dos 14 anos"* para `'casamento'`/`'uniao_estavel'`, nunca para `'relacionamento_nao_conjugal'`, e calcula corretamente a idade de mãe/pai solo em `single_parent_id`.
 
 ---
 
@@ -167,6 +176,7 @@ O usuario pode **aprovar, editar, adicionar, remover ou reclassificar** qualquer
 ### User adjustments
 - `A09` atualizada (repositório alterado para `PUBLIC` em 2026-12-19).
 - Proposta completa de requisitos (`FR20–FR32`, `BR16–BR23`, `NFR13–NFR20`, `A09–A14`) lida e aprovada integralmente pelo Product Owner.
+- Adendo aprovado pelo Product Owner (2026-12-19): adicionados **`FR33`** e **`BR24`** na Onda 1 (Sprint 03) para contemplar casos reais de filiação por genitor único (*filho natural*), relações não conjugais/extraconjugais sem mistura na barra e filiação registral/socioafetiva/adotiva opcional.
 
 ---
 

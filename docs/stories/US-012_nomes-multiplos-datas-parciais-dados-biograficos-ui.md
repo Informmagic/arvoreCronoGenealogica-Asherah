@@ -21,7 +21,7 @@
 
 Implementa a experiência visual e de formulários sobre o modelo v2 criado na `US-011`, respeitando Q2 = Opção A (nome atual/casada ou preferido na barra, *"nascida(o) [Nome de Solteira]"* no tooltip/ficha e mudança de nome no marco do casamento), `BR17` (datas aproximadas sem inventar dia/mês) e `NFR17` (cabeçalho compacto e `ROW = 39px` intactos).
 
-**Requisitos rastreados:** `FR20`, `FR21`, `FR22`, `BR16`, `BR17`, `BR19`, `NFR17`, `NFR18`.
+**Requisitos rastreados:** `FR20`, `FR21`, `FR22`, `FR33`, `BR16`, `BR17`, `BR19`, `BR24`, `NFR17`, `NFR18`.
 
 ### Pontos de Esclarecimento
 
@@ -33,7 +33,7 @@ Nenhum ponto pendente (Q2 = Opção A aprovada no Discovery).
 
 - [ ] **Criterio 1 (Nomes múltiplos — Q2 = Opção A):** Modal de adicionar/editar pessoa permite preencher Nome de nascimento (solteira/o), Nome após casamento, Apelido e Preferência de exibição na barra (`Atual/Casada(o)` [padrão], `Nascimento/Solteira(o)` ou `Apelido`). A barra e a lista esquerda exibem o nome resolvido; tooltip e ficha exibem *"nascida(o) [Nome de Solteira]"* quando diferente; modal de casamento permite registrar opcionalmente o novo nome adotado após o casamento.
 - [ ] **Criterio 2 (Datas parciais e aproximadas):** Nos campos de nascimento, óbito, casamento e separação, o usuário pode escolher a precisão (`Exata`, `Apenas ano`, `Aproximada (~)`, `Antes de`, `Após`) e informar apenas o ano (`AAAA`) quando não exata. A barra posiciona-se proporcionalmente na régua (`01/07/AAAA`), exibe rótulo formatado (`1912`, `~1895`, `antes de 1940`) e indicação visual discreta (ex.: ponta suave/pontilhada ou `~`) na extremidade aproximada.
-- [ ] **Criterio 3 (Locais, profissão, biografia e fontes):** Modais e ficha lateral suportam local de nascimento, local de óbito, local do casamento, profissão, notas biográficas e adição/remoção de fontes documentais (título + referência de certidão/cartório) em seções organizadas e recolhíveis para não sobrecarregar o formulário básico.
+- [ ] **Criterio 3 (Locais, profissão, biografia, fontes e filiação real — `FR22` / `FR33`):** Modais e ficha lateral suportam local de nascimento, local de óbito, local do casamento, profissão, notas biográficas, adição/remoção de fontes documentais, vínculo por **genitor único** (*filho natural* / mãe ou pai solo com linha conectora e borda esquerda na cor individual do genitor), **tipo de união** (`Casamento`, `União estável`, `Relação não conjugal / biológica` com data opcional, **sem** misturar a cor da barra dos genitores e com linha conectora tracejada RYB para o filho) e **filiação registral/socioafetiva/adotiva** opcional (`raisedByMarriageId` / `raisedByPersonId`).
 - [ ] **Criterio 4 (Preservação visual e de regras):** Cabeçalho compacto de 2 faixas, `ROW = 39px`, mistura RYB, diferenciação de cruzamentos (`BR08`) e marcos estritamente nucleares (`BR06`) permanecem 100% íntegros.
 - [ ] **Criterio 5 (Testes e qualidade):** Utilitário de resolução de nome (`resolveDisplayName`) e helpers de formatação/validação de formulários cobertos por testes Vitest; `typecheck` e `build` verdes.
 

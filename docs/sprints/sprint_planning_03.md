@@ -44,8 +44,8 @@
 - **BDD:** -
 - **Behavior change esperado:** YES
 - **Criterios de Aceitacao:**
-  - [ ] `docs/contracts/supabase_tree_repository.yaml` atualizado para v2 (campos de nomes, precisão de datas, locais, profissão, notas e fontes)
-  - [ ] `database/migrations/003_genealogical_enrichment.sql` aplicada em `Asherah-DB` com `CHECK` constraints, mantendo RLS intacto e `replace_user_tree` retrocompatível com payloads v1 e v2
+  - [ ] `docs/contracts/supabase_tree_repository.yaml` atualizado para v2 (nomes, precisão de datas, locais, profissão, notas, fontes, genitor único `single_parent_id`, `union_type` e filiação registral/socioafetiva/adotiva)
+  - [ ] `database/migrations/003_genealogical_enrichment.sql` aplicada em `Asherah-DB` com `CHECK` constraints (`BR24`), mantendo RLS intacto e `replace_user_tree` retrocompatível com payloads v1 e v2
   - [ ] `partialDate.ts`, `types.ts`, `LocalStorageRepository` e `SupabaseTreeRepository` mapeando todos os campos v2 + JSON retrocompatível
   - [ ] `get_advisors(security)` = `0` alertas, prova SQL `BEGIN ... ROLLBACK` verde e testes Vitest passando
 
@@ -66,7 +66,7 @@
 - **Criterios de Aceitacao:**
   - [ ] Nomes de nascimento (solteira/o), casada(o), apelido e preferência de exibição (`Q2 = Opção A`: nome atual/casada na barra, *"nascida(o) ..."* no tooltip/ficha e mudança de nome no casamento)
   - [ ] Precisão de datas (`Exata`, `Apenas ano`, `Aproximada (~)`, `Antes de`, `Após`) com entrada apenas de ano (`AAAA`) e sinalização discreta na barra
-  - [ ] Locais, profissão, notas biográficas e fontes documentais em seções organizadas nos modais e ficha lateral
+  - [ ] Locais, profissão, notas biográficas, fontes documentais, vínculo por genitor único (*filho natural*), tipo de união (`Casamento`, `União estável`, `Relação não conjugal` sem mistura na barra e com linha tracejada RYB para o filho) e filiação registral/socioafetiva/adotiva opcional
   - [ ] Zero regressão em cabeçalho compacto, `ROW = 39px`, motor RYB, `BR06` e `BR08` + testes Vitest
 
 ### [US-013] Inteligência cronológica na ficha: idades nos marcos, idade dos pais e durações
@@ -84,7 +84,7 @@
 - **BDD:** -
 - **Behavior change esperado:** YES
 - **Criterios de Aceitacao:**
-  - [ ] Ficha do filho e dos pais exibem idade exata (ou `~` aproximada) do pai e da mãe no dia do nascimento do filho
+  - [ ] Ficha do filho e dos pais exibem idade exata (ou `~` aproximada) do pai e da mãe — ou do genitor único (*filho natural*) — no dia do nascimento do filho, além de eventual vínculo registral/socioafetivo/adotivo
   - [ ] Linha do tempo vertical exibe idade da pessoa em cada evento nuclear + durações (casamento, viuvez, separação, diferença de idade)
   - [ ] Mudança de sobrenome destacada no marco de casamento quando cadastrada
   - [ ] `chronologyStats.test.ts` cobrindo aniversários, bissextos, aproximações `~` e família-exemplo
@@ -104,7 +104,7 @@
 - **BDD:** -
 - **Behavior change esperado:** YES
 - **Criterios de Aceitacao:**
-  - [ ] Detecção das 6 categorias de anomalias cronológicas sem bloquear salvamento (`BR18`)
+  - [ ] Detecção das 6 categorias de anomalias cronológicas sem bloquear salvamento (`BR18`), sem falso alerta de casamento `< 14` anos para `relacionamento_nao_conjugal` (`BR24`)
   - [ ] Badge discreto na toolbar + popover clicável que abre a ficha da pessoa correspondente
   - [ ] Família-exemplo padrão com `0` alertas e `consistencyChecker.test.ts` cobrindo todas as regras
 
