@@ -12,6 +12,9 @@ export type RepositoryErrorCode =
   | 'TREE_IMPORT_INVALID_JSON'
   | 'TREE_ACCESS_DENIED'
   | 'TREE_SYNC_FAILED'
+  | 'MEDIA_INVALID_TYPE'
+  | 'MEDIA_TOO_LARGE'
+  | 'MEDIA_QUOTA_EXCEEDED'
 
 export class RepositoryError extends Error {
   readonly code: RepositoryErrorCode

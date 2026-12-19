@@ -6,8 +6,8 @@
 **Origem do contexto:** híbrido (`examples/figma/arvoreCronoGenealogica.zip` + Discovery/Requirements aprovados)
 **Confiança do contexto:** alta
 **Contexto processado:** sim
-**Estado operacional:** Sprint 03 concluída (20/20 pts — `EPIC-004` / `US-011` a `US-015`; 63 pts acumulados em 3 sprints; 56/56 testes Vitest; 0 avisos de bundle), pronta para Sprint 04 (`EPIC-005` — Onda 2)
-**Última atualização:** `docs/retrospectives/sprint_03_retro.md`
+**Estado operacional:** Sprint 04 concluída (20/20 pts — `EPIC-005` / `US-016` a `US-019`; 83 pts acumulados em 4 sprints; 68/68 testes Vitest; 0 alertas de segurança Storage/RLS), pronta para Sprint 05 (`EPIC-006` — Onda 3: GEDCOM & Exportação Visual)
+**Última atualização:** `docs/retrospectives/sprint_04_retro.md`
 
 ## GitHub Planning Defaults
 
@@ -84,8 +84,8 @@ Após o primeiro /sprint-planning de um projeto derivado, atualizar este manifes
 
 ## Estado Atual do Projeto
 
-- Sprint ativa: **nenhuma** *(Sprint 03 concluída em `docs/retrospectives/sprint_03_retro.md` — 20/20 pts; 63 pts acumulados em 3 sprints)*
-- Backlog: **atualizado** (`docs/product_backlog.md` — Fases 1, 2 e Onda 1 da Fase 3 concluídas; Onda 2 `EPIC-005` / `US-016..US-019` pronta para Sprint 04)
-- Próximo passo sugerido: refinar `US-016..US-019` e iniciar o planejamento e execução da **Sprint 04 (`EPIC-005` — Onda 2: Memória Visual Segura em Supabase Storage, Parentesco/Convivência, Busca/Filtros/Estatísticas e Marcos Históricos)**.
+- Sprint ativa: **nenhuma** *(Sprint 04 concluída em `docs/retrospectives/sprint_04_retro.md` — 20/20 pts; 83 pts acumulados em 4 sprints)*
+- Backlog: **atualizado** (`docs/product_backlog.md` — Fases 1, 2 e Ondas 1–2 da Fase 3 concluídas; Onda 3 `EPIC-006` / `US-020..US-022` pronta para Sprint 05)
+- Próximo passo sugerido: executar a **Sprint 05 (`EPIC-006` — Exportador/Importador GEDCOM `.ged` para árvores reais 500+ + Exportação Visual SVG/PNG/PDF)**.
 
 > Atualize apenas ao final de cada sprint ou mudança relevante. Evite atualizações desnecessárias.

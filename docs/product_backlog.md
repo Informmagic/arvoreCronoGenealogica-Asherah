@@ -2,7 +2,7 @@
 
 **Produto:** Árvore Crono-Genealógica - Asherah  
 **Product Owner:** Usuário (Informmagic)  
-**Ultima atualizacao:** 2026-12-19 (Fase 3+: EPIC-004..EPIC-007 / US-011..US-026 estruturados; Sprint 03 planejada)  
+**Ultima atualizacao:** 2026-12-19 (Sprint 03 concluída; Sprint 04 / EPIC-005 refinada e planejada)  
 
 ---
 
@@ -102,16 +102,16 @@ Use `Spec`, `Contract` e `BDD` para rastrear os artefatos tecnicos quando a User
 **Objetivo:** Adicionar foto de perfil (avatar) e galeria de memórias em bucket privado `tree-media` com RLS + compressão client-side, calculadora de parentesco em `pt-BR` + tempo de convivência, faixa opcional de marcos históricos na régua, busca com salto/foco, filtros e painel de estatísticas da família.  
 **Valor de negocio:** Alto  
 **Estimativa:** 20 pontos  
-**GitHub Epic Issue:** -  
+**GitHub Epic Issue:** [#23](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/23)  
 
 ##### User Stories
 
 | ID | Issue | Titulo | Story Points | Status | Sprint | Requisitos | Spec | Contract | BDD |
 |----|-------|--------|--------------|--------|--------|------------|------|----------|-----|
-| US-016 | - | Contract Storage/Media, Migration `004` (bucket privado `tree-media`, RLS em `storage.objects`, tabela `media_items`), compressão client-side e testes | 5 | Backlog | Sprint 04 | FR26, BR20, NFR13, NFR14, NFR16, NFR18 | - | docs/contracts/supabase_tree_repository.yaml | - |
-| US-017 | - | UI de Foto de Perfil (avatar circular na coluna esquerda/drawer) e Galeria de Memórias (retratos/certidões com data, legenda e zoom) | 5 | Backlog | Sprint 04 | FR26, BR19, BR20, NFR14, NFR17 | - | docs/contracts/supabase_tree_repository.yaml | - |
-| US-018 | - | Calculadora de Parentesco em `pt-BR` (BFS com múltiplos caminhos) e "Tempo de Convivência" simultânea entre duas pessoas | 5 | Backlog | Sprint 04 | FR27, BR17, BR19, NFR18 | - | - | - |
-| US-019 | - | Busca rápida com salto/foco no canvas, filtros rápidos, painel de estatísticas da família e faixa opcional de Marcos Históricos na régua | 5 | Backlog | Sprint 04 | FR28, FR29, BR16, BR19, NFR17, NFR18 | - | - | - |
+| [US-016](stories/US-016_contract-storage-migration-004-compressao-midia.md) | [#24](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/24) | Contract Storage/Media, Migration `004` (bucket privado `tree-media`, RLS em `storage.objects`, tabela `media_items`), compressão client-side e testes | 5 | Done | Sprint 04 | FR26, BR20, NFR13, NFR14, NFR16, NFR18 | - | docs/contracts/supabase_tree_repository.yaml | - |
+| [US-017](stories/US-017_ui-avatar-circular-galeria-memorias.md) | [#25](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/25) | UI de Foto de Perfil (avatar circular na coluna esquerda/drawer) e Galeria de Memórias (retratos/certidões com data, legenda e zoom) | 5 | Done | Sprint 04 | FR26, BR19, BR20, NFR14, NFR17 | - | docs/contracts/supabase_tree_repository.yaml | - |
+| [US-018](stories/US-018_calculadora-parentesco-tempo-convivencia.md) | [#26](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/26) | Calculadora de Parentesco em `pt-BR` (BFS com múltiplos caminhos) e "Tempo de Convivência" simultânea entre duas pessoas | 5 | Done | Sprint 04 | FR27, BR17, BR19, NFR18 | - | - | - |
+| [US-019](stories/US-019_busca-filtros-estatisticas-marcos-historicos.md) | [#27](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/27) | Busca rápida com salto/foco no canvas, filtros rápidos, painel de estatísticas da família e faixa opcional de Marcos Históricos na régua | 5 | Done | Sprint 04 | FR28, FR29, BR16, BR19, NFR17, NFR18 | - | - | - |
 
 ---
 
@@ -164,7 +164,7 @@ Use `Spec`, `Contract` e `BDD` para rastrear os artefatos tecnicos quando a User
 
 ### Fase 3 — Evolução Genealógica Completa, Memória Visual, Interoperabilidade e Produção (4 Ondas — Sprints 03 a 06 · 71 pts)
 - [x] **Onda 1 — Sprint 03 (`EPIC-004`: `US-011..US-015`, 20/20 pts — Concluída):** Contract v2 + Migration `003`, nomes de solteira/casada/apelido, datas parciais/aproximadas, locais/profissão/notas/fontes, filiação real (`FR33`/`BR24`), idades automáticas e durações, verificador de consistência e code-splitting no Vite (`chunks < 500 kB`).
-- [ ] **Onda 2 — Sprint 04 (`EPIC-005`: `US-016..US-019`, 20 pts):** Avatar e Galeria de Memórias em bucket privado `tree-media` (Supabase Storage + RLS), calculadora de parentesco + tempo de convivência, busca com salto/foco, filtros, estatísticas e marcos históricos na régua.
+- [x] **Onda 2 — Sprint 04 (`EPIC-005`: `US-016..US-019`, 20/20 pts — Concluída):** Avatar e Galeria de Memórias em bucket privado `tree-media` (Supabase Storage + RLS), calculadora de parentesco + tempo de convivência, busca com salto/foco, filtros, estatísticas e marcos históricos na régua.
 - [ ] **Onda 3 — Sprint 05 (`EPIC-006`: `US-020..US-022`, 13 pts):** Exportação e importação GEDCOM (`.ged` 5.5.1/7.0) + exportação visual em SVG/PNG/PDF.
 - [ ] **Onda 4 — Sprint 06 (`EPIC-007`: `US-023..US-026`, 18 pts):** Multi-árvores (`public.trees`), link somente-leitura com proteção LGPD server-side e deploy contínuo HTTPS no GitHub Pages (portável para Cloudflare Pages).
 

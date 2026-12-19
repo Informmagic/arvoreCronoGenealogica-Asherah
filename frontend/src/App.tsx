@@ -4,9 +4,13 @@ import Icon, { type IconName } from './components/Icons'
 import { AuthScreen } from './components/AuthScreen'
 import { CloudOnboardingModal } from './components/CloudOnboardingModal'
 import { ConsistencyPopover } from './components/ConsistencyPopover'
-import { EditorPanel, eventIcon, initials, PersonDrawer, type Editor } from './components/TreePanels'
+import { FamilyStatsModal } from './components/FamilyStatsModal'
+import { KinshipModal } from './components/KinshipModal'
+import { EditorPanel, PersonDrawer } from './components/TreePanels'
+import { eventIcon, initials, type Editor } from './components/treePanelShared'
 import { getSupabaseClient, isSupabaseConfigured } from './services/supabaseClient'
 import { RepositoryError } from './services/supabaseErrors'
+import { SupabaseMediaService, type MediaItem } from './services/supabaseMediaService'
 import { SupabaseTreeRepository } from './services/supabaseTreeRepository'
 import {
   hasStoredLocalTree,
@@ -21,6 +25,8 @@ import {
 } from './services/treeRepository'
 import { checkTreeConsistency } from './utils/consistencyChecker'
 import { getReadableTextColor } from './utils/colorMix'
+import { matchesQuickFilter, searchPeople, type PersonQuickFilter } from './utils/familyStats'
+import { getHistoricalEventsInRange } from './utils/historicalEvents'
 import { isApproximatePrecision } from './utils/partialDate'
 import { formatMaidenSubtitle, resolveDisplayName } from './utils/personNames'
 import { formatDate, lineage, localToday, makeLayout, marriageColor, personHistory, ROW, GROUP, RULER, yearOf } from './utils/timelineLayout'
@@ -119,15 +125,21 @@ function Timeline({
   data,
   today,
   selected,
+  avatarsByPersonId,
   open,
   onMarriageColors,
+  onOpenKinship,
+  onOpenStats,
   footerStatus,
 }: {
   data: TreeData
   today: string
   selected?: string
+  avatarsByPersonId: Map<string, string>
   open: (id: string, event?: string) => void
   onMarriageColors?: (colors: Map<string, string>) => void
+  onOpenKinship: (focusPersonId?: string) => void
+  onOpenStats: (groups: { number: number; count: number }[]) => void
   footerStatus: ReactNode
 }) {
   const scroll = useRef<HTMLDivElement>(null)
@@ -136,19 +148,34 @@ function Timeline({
   const [labelWidth, setLabelWidth] = useState(232)
   const [zoom, setZoom] = useState(6.8)
   const [legend, setLegend] = useState(false)
+  const [showHistory, setShowHistory] = useState(false)
+  const [searchQuery, setSearchQuery] = useState('')
+  const [quickFilter, setQuickFilter] = useState<PersonQuickFilter>('all')
   const [drag, setDrag] = useState(false)
   const [dragging, setDragging] = useState(false)
   const [hover, setHover] = useState<string>()
   const [focus, setFocus] = useState<string>()
   const [expanded, setExpanded] = useState<Set<string>>(new Set())
+
   useEffect(() => {
     const el = scroll.current!
     const obs = new ResizeObserver(() => { const w = el.clientWidth; const labels = w < 550 ? 158 : 232; setLabelWidth(labels); setAvailable(w - labels) })
     obs.observe(el)
     return () => obs.disconnect()
   }, [])
+
   const layout = makeLayout(data, expanded, today, available, zoom)
   const consistencyIssues = useMemo(() => checkTreeConsistency(data, today), [data, today])
+  const alertPersonIds = useMemo(() => new Set(consistencyIssues.map(i => i.personId)), [consistencyIssues])
+  const searchResults = useMemo(() => searchPeople(data.people, searchQuery).slice(0, 8), [data.people, searchQuery])
+
+  const minTickYear = layout.ticks[0]?.year ?? 1900
+  const maxTickYear = layout.ticks[layout.ticks.length - 1]?.year ?? yearOf(today)
+  const historicalEvents = useMemo(
+    () => (showHistory ? getHistoricalEventsInRange(minTickYear - 5, maxTickYear + 5) : []),
+    [showHistory, minTickYear, maxTickYear],
+  )
+
   useEffect(() => { onMarriageColors?.(layout.marriageColors) }, [data, expanded, today, available, zoom])
   const selectedFocus = focus ?? hover
   const highlighted = selectedFocus ? lineage(selectedFocus, data) : null
@@ -158,6 +185,24 @@ function Timeline({
     if (scroll.current && value !== zoom) scroll.current.scrollLeft = value === 0 ? 0 : scroll.current.scrollLeft
     setZoom(value)
   }
+
+  function jumpToPerson(person: Person) {
+    // Expand lateral branches if target person is currently collapsed
+    if (!yById.has(person.id)) {
+      setExpanded(new Set(data.people.filter(p => p.lateral).map(p => p.id)))
+    }
+    setFocus(person.id)
+    setSearchQuery('')
+    requestAnimationFrame(() => {
+      const el = scroll.current
+      if (!el) return
+      const targetX = Math.max(0, layout.x(person.birth) - 120)
+      const targetRow = layout.rows.find(r => r.person.id === person.id)
+      const targetY = targetRow ? Math.max(0, targetRow.y - 80) : 0
+      el.scrollTo({ left: targetX, top: targetY, behavior: 'smooth' })
+    })
+  }
+
   function startDrag(e: PointerEvent<HTMLDivElement>) {
     if ((!drag && e.button !== 1) || (e.button !== 0 && e.button !== 1)) return
     e.preventDefault()
@@ -165,7 +210,10 @@ function Timeline({
     grab.current = { id: e.pointerId, x: e.clientX, y: e.clientY, left: el.scrollLeft, top: el.scrollTop }
     el.setPointerCapture(e.pointerId); setDragging(true)
   }
+
   const plotHeight = Math.max(layout.height + 16, 460)
+  const historyBarHeight = showHistory ? 24 : 0
+
   return <section aria-label="Linha do tempo genealógica" className="flex min-h-[380px] min-w-0 flex-1 flex-col overflow-hidden rounded-xl border border-[#dbe6e2] bg-white shadow-[0_2px_10px_#17382a08]">
     <header className="flex flex-wrap items-center justify-between gap-2 border-b border-[#dfe8e5] px-3 py-1.5">
       <div className="flex flex-wrap items-center gap-1.5">
@@ -174,13 +222,67 @@ function Timeline({
         </div>
         <button type="button" title="Arrastar para navegar" aria-label="Arrastar para navegar" aria-pressed={drag} className={`${compactButton} !min-h-8 !px-2 ${drag ? '!bg-[#e4f2eb] !text-[#125440]' : ''}`} onClick={() => setDrag(!drag)}><Icon name="drag" width={16} height={16} /></button>
         <button type="button" aria-expanded={legend} className={`${compactButton} !min-h-8 ${legend ? '!bg-[#e4f2eb]' : ''}`} onClick={() => setLegend(!legend)}><Icon name="layers" width={15} height={15} /> Casais</button>
+        <button type="button" aria-pressed={showHistory} className={`${compactButton} !min-h-8 ${showHistory ? '!bg-[#e4f2eb] !text-[#125440]' : ''}`} onClick={() => setShowHistory(v => !v)}><Icon name="book" width={15} height={15} /> História</button>
+        <button type="button" className={`${compactButton} !min-h-8`} onClick={() => onOpenKinship(focus ?? selected)}><Icon name="link" width={15} height={15} /> Parentesco</button>
+        <button type="button" className={`${compactButton} !min-h-8`} onClick={() => onOpenStats(layout.groups)}><Icon name="chart" width={15} height={15} /> Estatísticas</button>
         <ConsistencyPopover issues={consistencyIssues} onSelectPerson={id => open(id)} />
       </div>
-      <div className="flex items-center gap-3 text-xs text-[#4b625b]">
+
+      <div className="flex flex-wrap items-center gap-1.5 text-xs text-[#4b625b]">
+        <div className="relative">
+          <span className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-[#5c766e]"><Icon name="search" width={14} height={14} /></span>
+          <input
+            type="search"
+            aria-label="Buscar pessoa por nome, solteira, apelido ou local"
+            value={searchQuery}
+            onChange={e => setSearchQuery(e.target.value)}
+            placeholder="Buscar pessoa ou local…"
+            className="min-h-8 w-44 rounded-lg border border-[#cddbd7] bg-[#f8fbfa] pr-2.5 pl-8 text-xs text-[#192e29] focus:bg-white focus-visible:outline-[#14634e] sm:w-52"
+          />
+          {searchQuery.trim() && (
+            <div role="listbox" aria-label="Resultados da busca" className="absolute top-9 right-0 z-50 w-64 rounded-xl border border-[#dce5e4] bg-white p-1.5 shadow-xl">
+              {searchResults.length === 0 ? (
+                <p className="px-2.5 py-2 text-xs text-[#556d66]">Nenhuma pessoa encontrada.</p>
+              ) : (
+                searchResults.map(p => {
+                  const shown = resolveDisplayName(p)
+                  const sub = formatMaidenSubtitle(p) ?? p.birthPlace
+                  return (
+                    <button
+                      key={p.id}
+                      type="button"
+                      onClick={() => jumpToPerson(p)}
+                      className="flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left hover:bg-[#edf6f2]"
+                    >
+                      <span className="min-w-0">
+                        <span className="block truncate text-xs font-semibold text-[#18352b]">{shown}</span>
+                        {sub && <span className="block truncate text-[11px] text-[#556d66]">{sub}</span>}
+                      </span>
+                      <span className="shrink-0 text-[11px] text-[#556d66] tabular-nums">{yearOf(p.birth)}</span>
+                    </button>
+                  )
+                })
+              )}
+            </div>
+          )}
+        </div>
+
+        <select
+          aria-label="Filtrar pessoas"
+          value={quickFilter}
+          onChange={e => setQuickFilter(e.target.value as PersonQuickFilter)}
+          className="min-h-8 rounded-lg border border-[#cddbd7] bg-white px-2 text-xs font-semibold text-[#263d39] focus-visible:outline-[#14634e]"
+        >
+          <option value="all">Todos</option>
+          <option value="living">Em vida</option>
+          <option value="deceased">Falecidos</option>
+          <option value="alerts">Com alertas ({alertPersonIds.size})</option>
+        </select>
+
         {focus && <button type="button" onClick={() => { setFocus(undefined); setHover(undefined) }} className="inline-flex min-h-8 items-center gap-1 rounded-md bg-[#e4f2eb] px-2.5 text-xs font-semibold text-[#14634e] hover:bg-[#d4ebe0]"><Icon name="close" width={13} height={13} /> Limpar foco</button>}
-        <span className="hidden items-center gap-1.5 md:inline-flex"><Icon name="info" width={14} height={14} /> Clique em uma barra para abrir a ficha</span>
       </div>
     </header>
+
     {legend && <div className="flex flex-wrap gap-x-4 gap-y-1.5 border-b border-[#dfe8e5] bg-[#f7faf9] px-3 py-2 text-xs sm:text-sm text-[#36534b]">
       <span className="font-bold">Cores das uniões</span>
       {data.marriages.map(m => (
@@ -198,21 +300,50 @@ function Timeline({
       ))}
       {!data.marriages.length && <span>Nenhuma união registrada.</span>}
     </div>}
+
     <div ref={scroll} role="region" aria-label="Canvas cronológico rolável" tabIndex={0} className={`relative min-h-[262px] flex-1 overflow-auto bg-[#F8FAFC] [scrollbar-color:#a9bcb5_#edf3f0] focus-visible:outline-[#14634e] focus-visible:outline-offset-[-2px] max-lg:h-[68dvh] max-lg:flex-none ${drag ? 'touch-none select-none' : ''} ${dragging ? 'cursor-grabbing' : drag ? 'cursor-grab' : ''}`}
       onPointerDown={startDrag} onPointerMove={e => { if (grab.current?.id === e.pointerId) { e.currentTarget.scrollLeft = grab.current.left + grab.current.x - e.clientX; e.currentTarget.scrollTop = grab.current.top + grab.current.y - e.clientY } }}
       onLostPointerCapture={() => { grab.current = null; setDragging(false) }}>
       <div style={{ '--labels': `${labelWidth}px`, width: layout.width + labelWidth } as CSSProperties} className="relative min-h-full">
-        <div className="sticky top-0 z-30 flex border-b border-[#dce7e3] bg-[#edf3f1]" style={{ height: RULER }}>
-          <div className="sticky left-0 z-10 flex w-[var(--labels)] shrink-0 items-center border-r border-[#dce7e3] bg-[#edf3f1] px-3 text-xs sm:text-sm font-bold text-[#35564c]">Pessoas</div>
-          <svg width={layout.width} height={RULER} aria-label="Régua de anos" className="shrink-0 overflow-visible">
-            {layout.ticks.map(t => <g key={t.year}><path d={`M${t.x} 30v10`} stroke="#aec3bb" />{Math.abs(t.x - layout.todayX) >= 40 && <text x={t.x} y={23} textAnchor="middle" className="fill-[#3d5850] text-xs font-semibold tabular-nums">{t.year}</text>}</g>)}
-            <g transform={`translate(${layout.todayX},0)`}><line y1={29} y2={40} stroke="#267557" strokeWidth="1.5" /><rect x={-23} y={7} width={46} height={22} rx={6} fill="#dbeee4" /><text y={22} textAnchor="middle" className="fill-[#14553f] text-xs font-bold"><title>{formatDate(today)}</title>Hoje</text></g>
-          </svg>
+        <div className="sticky top-0 z-30 border-b border-[#dce7e3] bg-[#edf3f1]">
+          <div className="flex" style={{ height: RULER }}>
+            <div className="sticky left-0 z-10 flex w-[var(--labels)] shrink-0 items-center border-r border-[#dce7e3] bg-[#edf3f1] px-3 text-xs sm:text-sm font-bold text-[#35564c]">Pessoas</div>
+            <svg width={layout.width} height={RULER} aria-label="Régua de anos" className="shrink-0 overflow-visible">
+              {layout.ticks.map(t => <g key={t.year}><path d={`M${t.x} 30v10`} stroke="#aec3bb" />{Math.abs(t.x - layout.todayX) >= 40 && <text x={t.x} y={23} textAnchor="middle" className="fill-[#3d5850] text-xs font-semibold tabular-nums">{t.year}</text>}</g>)}
+              <g transform={`translate(${layout.todayX},0)`}><line y1={29} y2={40} stroke="#267557" strokeWidth="1.5" /><rect x={-23} y={7} width={46} height={22} rx={6} fill="#dbeee4" /><text y={22} textAnchor="middle" className="fill-[#14553f] text-xs font-bold"><title>{formatDate(today)}</title>Hoje</text></g>
+            </svg>
+          </div>
+          {showHistory && (
+            <div className="flex border-t border-[#d8e5e0] bg-[#f6f9f7]" style={{ height: historyBarHeight }}>
+              <div className="sticky left-0 z-10 flex w-[var(--labels)] shrink-0 items-center border-r border-[#dce7e3] bg-[#f6f9f7] px-3 text-[11px] font-semibold text-[#516d64]">Marcos históricos</div>
+              <div className="relative shrink-0 overflow-hidden" style={{ width: layout.width, height: historyBarHeight }}>
+                {historicalEvents.map(ev => {
+                  const pos = layout.x(ev.date)
+                  if (pos < 8 || pos > layout.width - 8) return null
+                  return (
+                    <span
+                      key={ev.year}
+                      title={`${ev.year} (${ev.region}): ${ev.title}`}
+                      className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 cursor-help rounded bg-[#e3efe9] px-1.5 py-0.5 text-[10px] font-semibold whitespace-nowrap text-[#245544] tabular-nums hover:bg-[#14634e] hover:text-white"
+                      style={{ left: pos }}
+                    >
+                      {ev.shortLabel}
+                    </span>
+                  )
+                })}
+              </div>
+            </div>
+          )}
         </div>
+
         <div className="relative" style={{ height: plotHeight }}>
           <svg className="pointer-events-none absolute top-0 left-[var(--labels)]" width={layout.width} height={plotHeight} aria-hidden="true">
             {layout.groups.map(g => <rect key={g.number} x={0} y={g.y} width={layout.width} height={GROUP} fill="#eff5f2" />)}
             {layout.ticks.map(t => <path key={t.year} d={`M${t.x} 0v${plotHeight}`} stroke="#E2E8F0" />)}
+            {showHistory && historicalEvents.map(ev => {
+              const pos = layout.x(ev.date)
+              return pos >= 0 && pos <= layout.width ? <path key={`h:${ev.year}`} d={`M${pos} 0v${plotHeight}`} stroke="#14634e" strokeOpacity=".12" strokeDasharray="2 4" /> : null
+            })}
             {layout.rows.map(row => <path key={row.person.id} d={`M0 ${row.y + ROW}H${layout.width}`} stroke="#e9eff0" />)}
             <path d={`M${layout.todayX} 0v${plotHeight}`} stroke="#3e896d" strokeOpacity=".7" strokeDasharray="4 4" />
 
@@ -280,14 +411,20 @@ function Timeline({
             <div className="sticky left-0 z-20 flex h-full w-[var(--labels)] items-center gap-1.5 border-r border-[#dce7e3] bg-[#eff5f2] px-3 text-xs font-bold text-[#39574f]"><Icon name="layers" width={14} height={14} className="shrink-0 text-[#286951]" /> {group.number}ª geração</div>
           </div>)}
           {layout.rows.map(({ person, y }) => {
-            const muted = Boolean(highlighted && !highlighted.has(person.id))
+            const filteredOut = !matchesQuickFilter(person, quickFilter, alertPersonIds)
+            const muted = filteredOut || Boolean(highlighted && !highlighted.has(person.id))
             const toggle = person.lateral && (person.parentMarriageId || person.singleParentId)
             const shownName = resolveDisplayName(person)
             const maiden = formatMaidenSubtitle(person)
+            const avatarUrl = avatarsByPersonId.get(person.id)
             return <div key={person.id} className="pointer-events-none absolute inset-x-0 flex" style={{ top: y, height: ROW }}>
               <div className={`pointer-events-auto sticky left-0 z-20 flex h-full w-[var(--labels)] items-center border-r border-b border-[#e3ebe8] pl-2.5 ${selected === person.id || focus === person.id ? 'bg-[#e7f4ed]' : 'bg-white'}`}>
                 <button type="button" onClick={() => open(person.id)} onMouseEnter={() => setHover(person.id)} onMouseLeave={() => setHover(undefined)} title={maiden ? `${shownName} (${maiden})` : shownName} className="flex h-full min-w-0 flex-1 items-center gap-2 rounded-md text-left focus-visible:outline-offset-[-2px]" style={{ opacity: muted ? .22 : 1 }}>
-                  <span className="hidden size-6 shrink-0 place-items-center rounded-full border border-[#dce8e3] bg-[#eef5f1] text-[11px] font-bold text-[#214c3f] sm:grid">{initials(shownName)}</span>
+                  {avatarUrl ? (
+                    <img src={avatarUrl} alt="" className="hidden size-6 shrink-0 rounded-full border border-[#dce8e3] object-cover sm:block" />
+                  ) : (
+                    <span className="hidden size-6 shrink-0 place-items-center rounded-full border border-[#dce8e3] bg-[#eef5f1] text-[11px] font-bold text-[#214c3f] sm:grid">{initials(shownName)}</span>
+                  )}
                   <span className="truncate text-[13px] font-semibold text-[#243f36]">{shownName}</span>
                 </button>
                 <button type="button" aria-label={`${focus === person.id ? 'Remover foco de' : 'Destacar linhagem de'} ${shownName}`} title="Destacar linhagem" aria-pressed={focus === person.id} onMouseEnter={() => setHover(person.id)} onMouseLeave={() => setHover(undefined)} onClick={() => setFocus(focus === person.id ? undefined : person.id)} className={`grid size-9 shrink-0 place-items-center rounded-md text-[#47695e] hover:bg-[#eaf4ef] ${focus === person.id ? 'bg-[#dcefe4] !text-[#14634e]' : ''}`}><Icon name="focus" width={15} height={15} /></button>
@@ -321,9 +458,13 @@ export default function App() {
   const [authReady, setAuthReady] = useState(!cloudEnabled)
   const [authBanner, setAuthBanner] = useState<string>()
   const [treeTitle, setTreeTitle] = useState<string>('')
+  const [activeTreeId, setActiveTreeId] = useState<string | null>(null)
   const [data, setData] = useState<TreeData>(() => (cloudEnabled ? { people: [], marriages: [] } : seed))
+  const [mediaItems, setMediaItems] = useState<MediaItem[]>([])
   const [loadingTree, setLoadingTree] = useState(cloudEnabled)
   const [cloudModal, setCloudModal] = useState<'onboarding' | 'migrate-confirm' | null>(null)
+  const [kinshipModal, setKinshipModal] = useState<{ open: boolean; personAId?: string }>({ open: false })
+  const [statsGroups, setStatsGroups] = useState<{ number: number; count: number }[] | null>(null)
   const [today, setToday] = useState(localToday)
   const [editor, setEditor] = useState<Editor>()
   const [selection, setSelection] = useState<{ id: string; event?: string }>()
@@ -349,6 +490,8 @@ export default function App() {
       setAuthReady(true)
       if (!nextSession) {
         setData({ people: [], marriages: [] })
+        setMediaItems([])
+        setActiveTreeId(null)
         setSelection(undefined)
         setEditor(undefined)
         setCloudModal(null)
@@ -364,6 +507,10 @@ export default function App() {
     () => (supabase && session ? new SupabaseTreeRepository(supabase, session.user.id) : null),
     [supabase, session],
   )
+  const mediaService = useMemo(
+    () => (supabase && session && activeTreeId ? new SupabaseMediaService(supabase, session.user.id, activeTreeId) : null),
+    [supabase, session, activeTreeId],
+  )
   const repository: TreeRepository = cloudRepo ?? localRepository
 
   useEffect(() => {
@@ -372,12 +519,20 @@ export default function App() {
     setLoadingTree(true)
     const load = async () => {
       try {
-        if (cloudRepo) {
+        if (cloudRepo && supabase && session) {
           const tree = await cloudRepo.ensureDefaultTree()
           const next = await cloudRepo.listAll()
           if (!active) return
           setTreeTitle(tree.name)
+          setActiveTreeId(tree.id)
           setData(next)
+          try {
+            const svc = new SupabaseMediaService(supabase, session.user.id, tree.id)
+            const media = await svc.listTreeMedia()
+            if (active) setMediaItems(media)
+          } catch {
+            // Non-blocking: tree still renders even if signed URLs fail transiently
+          }
           if (next.people.length === 0) {
             setCloudModal('onboarding')
           }
@@ -402,9 +557,19 @@ export default function App() {
     return () => {
       active = false
     }
-  }, [cloudEnabled, cloudRepo, supabase])
+  }, [cloudEnabled, cloudRepo, supabase, session])
 
   useEffect(() => { if (notice) { const timer = setTimeout(() => setNotice(''), 5200); return () => clearTimeout(timer) } }, [notice])
+
+  const avatarsByPersonId = useMemo(() => {
+    const map = new Map<string, string>()
+    for (const item of mediaItems) {
+      if (item.kind === 'avatar' && item.personId && item.signedUrl) {
+        map.set(item.personId, item.signedUrl)
+      }
+    }
+    return map
+  }, [mediaItems])
 
   if (cloudEnabled && !authReady) {
     return (
@@ -437,6 +602,7 @@ export default function App() {
     const next = await cloudRepo.replaceTreeData(seed, 'Família Nogueira')
     setTreeTitle('Família Nogueira')
     setData(next)
+    setMediaItems([])
     setCloudModal(null)
     setNotice('Família-exemplo carregada na sua conta na nuvem.')
   }
@@ -447,6 +613,7 @@ export default function App() {
     const next = await cloudRepo.replaceTreeData(localMigrationData, targetName)
     setTreeTitle(targetName)
     setData(next)
+    setMediaItems([])
     setCloudModal(null)
     setNotice('Dados deste navegador migrados para a nuvem com sucesso.')
   }
@@ -524,12 +691,73 @@ export default function App() {
           Carregando sua árvore na nuvem…
         </div>
       ) : (
-        <Timeline data={data} today={today} selected={selection?.id} open={(id, event) => setSelection({ id, event })} onMarriageColors={setResolvedColors} footerStatus={footerStatus} />
+        <Timeline
+          data={data}
+          today={today}
+          selected={selection?.id}
+          avatarsByPersonId={avatarsByPersonId}
+          open={(id, event) => setSelection({ id, event })}
+          onMarriageColors={setResolvedColors}
+          onOpenKinship={personAId => setKinshipModal({ open: true, personAId })}
+          onOpenStats={groups => setStatsGroups(groups)}
+          footerStatus={footerStatus}
+        />
       )}
     </main>
     {notice && <div role="status" className="fixed right-4 bottom-4 z-50 max-w-[calc(100%-2rem)] rounded-xl bg-[#153e31] px-4 py-3 text-sm font-semibold text-white shadow-xl">{notice}</div>}
-    {selected && !editor && <PersonDrawer person={selected} data={data} today={today} selectedEvent={selection?.event} marriageColors={resolvedColors} close={() => setSelection(undefined)} edit={setEditor} />}
-    {editor && <EditorPanel editor={editor} close={() => setEditor(undefined)} data={data} repository={repository} saved={(next, message) => { setData(next); setEditor(undefined); setNotice(message); if (editor.type === 'import' || editor.type === 'delete') setSelection(undefined) }} />}
+    {selected && !editor && (
+      <PersonDrawer
+        person={selected}
+        data={data}
+        today={today}
+        selectedEvent={selection?.event}
+        marriageColors={resolvedColors}
+        mediaService={mediaService}
+        personMedia={mediaItems.filter(m => m.personId === selected.id)}
+        onMediaChanged={(updater, msg) => {
+          setMediaItems(updater)
+          setNotice(msg)
+        }}
+        close={() => setSelection(undefined)}
+        edit={setEditor}
+      />
+    )}
+    {editor && (
+      <EditorPanel
+        editor={editor}
+        close={() => setEditor(undefined)}
+        data={data}
+        repository={repository}
+        saved={(next, message) => {
+          setData(next)
+          setEditor(undefined)
+          setNotice(message)
+          if (editor.type === 'import' || editor.type === 'delete') {
+            setSelection(undefined)
+            if (editor.type === 'import') setMediaItems([])
+            if (editor.type === 'delete') setMediaItems(prev => prev.filter(m => m.personId !== editor.person.id))
+          }
+        }}
+      />
+    )}
+    {kinshipModal.open && data.people.length >= 2 && (
+      <KinshipModal
+        data={data}
+        today={today}
+        initialPersonAId={kinshipModal.personAId}
+        onSelectPerson={id => setSelection({ id })}
+        onClose={() => setKinshipModal({ open: false })}
+      />
+    )}
+    {statsGroups && (
+      <FamilyStatsModal
+        data={data}
+        today={today}
+        generationGroups={statsGroups}
+        onSelectPerson={id => setSelection({ id })}
+        onClose={() => setStatsGroups(null)}
+      />
+    )}
     {cloudModal && cloudRepo && (
       <CloudOnboardingModal
         mode={cloudModal}

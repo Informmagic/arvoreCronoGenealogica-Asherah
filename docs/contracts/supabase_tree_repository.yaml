@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Asherah Supabase TreeRepository Boundary Contract
-  version: 2.0.0
+  version: 2.1.0
   summary: Contrato governado (Nível ScrumAIDev 2) entre o frontend React e o Supabase (Asherah-DB)
   description: >
     Define as entidades persistidas no PostgreSQL 17 (public.trees, public.people, public.marriages),
@@ -20,6 +20,8 @@ x-scrumaidev:
     - US-009
     - US-010
     - US-011
+    - US-016
+    - US-017
   supabase_project:
     name: Asherah-DB
     region: sa-east-1
@@ -31,6 +33,8 @@ x-scrumaidev:
       - public.trees
       - public.people
       - public.marriages
+      - public.media_items
+      - storage.objects (bucket privado tree-media)
     rpc_security: SECURITY INVOKER with search_path = ''
 
 components:
@@ -218,6 +222,29 @@ components:
               color_override: { type: [string, "null"], pattern: "^#[0-9A-Fa-f]{6}$" }
               status: { type: string, enum: [ativo, separado, viuvo] }
 
+    MediaItemRecord:
+      type: object
+      additionalProperties: false
+      required: [id, tree_id, user_id, kind, storage_path, mime_type, size_bytes]
+      properties:
+        id: { type: string, format: uuid }
+        tree_id: { type: string, format: uuid }
+        user_id: { type: string, format: uuid }
+        person_id: { type: [string, "null"], format: uuid }
+        marriage_id: { type: [string, "null"], format: uuid }
+        kind: { type: string, enum: [avatar, gallery] }
+        storage_path:
+          type: string
+          description: Caminho obrigatório "${user_id}/${tree_id}/${media_id}.${ext}" no bucket privado tree-media.
+          maxLength: 500
+        mime_type: { type: string, enum: [image/jpeg, image/png, image/webp] }
+        size_bytes: { type: integer, minimum: 1, maximum: 524288 }
+        caption: { type: [string, "null"], maxLength: 300 }
+        taken_date: { type: [string, "null"], format: date }
+        taken_precision: { $ref: "#/components/schemas/DatePrecision" }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+
     RepositoryError:
       $ref: "./error_standard.yaml#/components/schemas/ProblemDetails"
 
@@ -246,6 +273,18 @@ x-operations:
     description: Valida JSON/schema v1 ou v2 no cliente e substitui integralmente a árvore via RPC transacional replace_user_tree.
     rpc: public.replace_user_tree
     errors: [AUTH_REQUIRED, TREE_IMPORT_INVALID_JSON, TREE_VALIDATION_ERROR, TREE_ACCESS_DENIED, TREE_SYNC_FAILED]
+  listTreeMedia:
+    description: Lista metadados de mídia da árvore autenticada e gera URLs assinadas temporárias no bucket privado tree-media.
+    tables: [public.media_items, storage.objects]
+    errors: [AUTH_REQUIRED, TREE_ACCESS_DENIED, TREE_SYNC_FAILED]
+  uploadPersonMedia:
+    description: Comprime imagem no cliente (avatar <= 150KB/512px, galeria <= 500KB/1200px), grava em tree-media e registra em public.media_items.
+    tables: [public.media_items, storage.objects]
+    errors: [AUTH_REQUIRED, MEDIA_INVALID_TYPE, MEDIA_TOO_LARGE, MEDIA_QUOTA_EXCEEDED, TREE_ACCESS_DENIED, TREE_SYNC_FAILED]
+  deleteMediaItem:
+    description: Remove o arquivo do bucket privado tree-media e o registro em public.media_items do usuário autenticado.
+    tables: [public.media_items, storage.objects]
+    errors: [AUTH_REQUIRED, TREE_ACCESS_DENIED, TREE_SYNC_FAILED]
 
 x-error-codes:
   AUTH_REQUIRED:
@@ -276,3 +315,15 @@ x-error-codes:
     status: 500
     title: Falha ao sincronizar com a nuvem
     detail: Não foi possível sincronizar os dados com o Supabase no momento. Tente novamente.
+  MEDIA_INVALID_TYPE:
+    status: 422
+    title: Formato de imagem não suportado
+    detail: Envie apenas imagens nos formatos JPEG, PNG ou WebP.
+  MEDIA_TOO_LARGE:
+    status: 413
+    title: Imagem acima do limite permitido
+    detail: A imagem excedeu o tamanho máximo permitido mesmo após otimização automática.
+  MEDIA_QUOTA_EXCEEDED:
+    status: 422
+    title: Limite de fotos atingido
+    detail: Cada pessoa pode armazenar até 10 fotos na galeria de memórias.

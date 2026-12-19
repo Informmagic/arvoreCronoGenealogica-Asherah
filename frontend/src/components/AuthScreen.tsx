@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import Icon from './Icons'
-import { primary } from './TreePanels'
+import { primary } from './treePanelShared'
 import { mapAuthError } from '../services/supabaseErrors'
 
 const input = 'min-h-11 w-full rounded-lg border border-[#cddbd7] bg-white px-3 text-sm text-[#192e29] focus-visible:outline-[#14634e]'
