@@ -236,4 +236,41 @@ describe('US-009 — SupabaseTreeRepository (árvore padrão, mapeamento, CRUD e
       (e: unknown) => e instanceof RepositoryError && e.code === 'TREE_ACCESS_DENIED',
     )
   })
+
+  it('US-011: faz round-trip v2 completo (nomes, datas parciais, bio/fontes, genitor único e relação não conjugal)', () => {
+    const p: Person = {
+      id: '00000000-0000-4000-8000-000000000099',
+      name: 'Helena Andrade Nogueira',
+      birthName: 'Helena Andrade',
+      marriedName: 'Helena Andrade Nogueira',
+      nickname: 'Dona Lena',
+      birth: '1936-07-01',
+      birthPrecision: 'approx',
+      color: '#EAB308',
+      singleParentId: '00000000-0000-4000-8000-000000000088',
+      filiationType: 'registral',
+      birthPlace: 'Campinas, SP',
+      occupation: 'Professora',
+      notes: 'História oral registrada pela família.',
+      sources: [{ title: 'Certidão de nascimento', citation: 'Cartório 1º Ofício' }],
+    }
+    const pr = personToRecord(p, TREE_ID, USER_ID)
+    expect(pr.birth_name).toBe('Helena Andrade')
+    expect(pr.single_parent_id).toBe(p.singleParentId)
+    expect(pr.birth_precision).toBe('approx')
+    expect(personFromRecord(pr)).toEqual(p)
+
+    const m: Marriage = {
+      id: '00000000-0000-4000-8000-000000000199',
+      spouseAId: '00000000-0000-4000-8000-000000000003',
+      spouseBId: p.id,
+      unionType: 'relacionamento_nao_conjugal',
+      notes: 'Vínculo biológico sem casamento formal.',
+      status: 'ativo',
+    }
+    const mr = marriageToRecord(m, TREE_ID, USER_ID)
+    expect(mr.union_type).toBe('relacionamento_nao_conjugal')
+    expect(mr.marriage_date).toBeNull()
+    expect(marriageFromRecord(mr)).toEqual(m)
+  })
 })

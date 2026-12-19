@@ -1,12 +1,15 @@
 openapi: 3.1.0
 info:
   title: Asherah Supabase TreeRepository Boundary Contract
-  version: 1.0.0
+  version: 2.0.0
   summary: Contrato governado (Nível ScrumAIDev 2) entre o frontend React e o Supabase (Asherah-DB)
   description: >
     Define as entidades persistidas no PostgreSQL 17 (public.trees, public.people, public.marriages),
-    a RPC transacional public.replace_user_tree (SECURITY INVOKER), as garantias de RLS por auth.uid()
-    e os códigos de erro observáveis padronizados com docs/contracts/error_standard.yaml.
+    incluindo o enriquecimento genealógico v2 (nomes múltiplos, precisão de datas parciais/aproximadas,
+    locais, profissão, biografia, fontes documentais, filiação por genitor único, tipos de união
+    não conjugal e filiação registral/socioafetiva/adotiva), a RPC transacional public.replace_user_tree
+    (SECURITY INVOKER), as garantias de RLS por auth.uid() e os códigos de erro observáveis
+    padronizados com docs/contracts/error_standard.yaml.
 jsonSchemaDialect: https://json-schema.org/draft/2020-12/schema
 
 x-scrumaidev:
@@ -16,6 +19,7 @@ x-scrumaidev:
     - US-008
     - US-009
     - US-010
+    - US-011
   supabase_project:
     name: Asherah-DB
     region: sa-east-1
@@ -31,6 +35,42 @@ x-scrumaidev:
 
 components:
   schemas:
+    DatePrecision:
+      type: string
+      enum: [exact, year_only, approx, before, after]
+      default: exact
+
+    DisplayNamePreference:
+      type: string
+      enum: [current, birth, nickname]
+      default: current
+
+    UnionType:
+      type: string
+      enum: [casamento, uniao_estavel, relacionamento_nao_conjugal]
+      default: casamento
+
+    FiliationType:
+      type: string
+      enum: [biologica, adotiva, socioafetiva, registral]
+      default: biologica
+
+    SourceReference:
+      type: object
+      additionalProperties: false
+      required: [title]
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 160
+        citation:
+          type: string
+          maxLength: 500
+        url:
+          type: string
+          maxLength: 500
+
     TreeRecord:
       type: object
       additionalProperties: false
@@ -60,111 +100,121 @@ components:
       additionalProperties: false
       required: [id, tree_id, user_id, name, birth, color, is_lateral]
       properties:
-        id:
-          type: string
-          format: uuid
-        tree_id:
-          type: string
-          format: uuid
-        user_id:
-          type: string
-          format: uuid
-        name:
-          type: string
-          minLength: 1
-          maxLength: 120
-        birth:
-          type: string
-          format: date
-        death:
-          type: [string, "null"]
-          format: date
-        color:
-          type: string
-          pattern: "^#[0-9A-Fa-f]{6}$"
-        parent_marriage_id:
-          type: [string, "null"]
-          format: uuid
-        is_lateral:
-          type: boolean
-        created_at:
-          type: string
-          format: date-time
-        updated_at:
-          type: string
-          format: date-time
+        id: { type: string, format: uuid }
+        tree_id: { type: string, format: uuid }
+        user_id: { type: string, format: uuid }
+        name: { type: string, minLength: 1, maxLength: 120 }
+        birth_name: { type: [string, "null"], maxLength: 120 }
+        married_name: { type: [string, "null"], maxLength: 120 }
+        nickname: { type: [string, "null"], maxLength: 80 }
+        display_name_preference: { $ref: "#/components/schemas/DisplayNamePreference" }
+        birth: { type: string, format: date }
+        birth_precision: { $ref: "#/components/schemas/DatePrecision" }
+        death: { type: [string, "null"], format: date }
+        death_precision: { $ref: "#/components/schemas/DatePrecision" }
+        color: { type: string, pattern: "^#[0-9A-Fa-f]{6}$" }
+        parent_marriage_id: { type: [string, "null"], format: uuid }
+        single_parent_id: { type: [string, "null"], format: uuid }
+        filiation_type: { $ref: "#/components/schemas/FiliationType" }
+        raised_by_marriage_id: { type: [string, "null"], format: uuid }
+        raised_by_person_id: { type: [string, "null"], format: uuid }
+        is_lateral: { type: boolean }
+        birth_place: { type: [string, "null"], maxLength: 160 }
+        death_place: { type: [string, "null"], maxLength: 160 }
+        occupation: { type: [string, "null"], maxLength: 120 }
+        notes: { type: [string, "null"], maxLength: 4000 }
+        sources:
+          type: array
+          items: { $ref: "#/components/schemas/SourceReference" }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
 
     MarriageRecord:
       type: object
       additionalProperties: false
-      required: [id, tree_id, user_id, spouse_a_id, spouse_b_id, marriage_date, status]
+      required: [id, tree_id, user_id, spouse_a_id, spouse_b_id, status]
       properties:
-        id:
-          type: string
-          format: uuid
-        tree_id:
-          type: string
-          format: uuid
-        user_id:
-          type: string
-          format: uuid
-        spouse_a_id:
-          type: string
-          format: uuid
-        spouse_b_id:
-          type: string
-          format: uuid
-        marriage_date:
-          type: string
-          format: date
-        separation_date:
-          type: [string, "null"]
-          format: date
-        color_override:
-          type: [string, "null"]
-          pattern: "^#[0-9A-Fa-f]{6}$"
-        status:
-          type: string
-          enum: [ativo, separado, viuvo]
-        created_at:
-          type: string
-          format: date-time
-        updated_at:
-          type: string
-          format: date-time
+        id: { type: string, format: uuid }
+        tree_id: { type: string, format: uuid }
+        user_id: { type: string, format: uuid }
+        spouse_a_id: { type: string, format: uuid }
+        spouse_b_id: { type: string, format: uuid }
+        union_type: { $ref: "#/components/schemas/UnionType" }
+        marriage_date: { type: [string, "null"], format: date }
+        marriage_precision: { $ref: "#/components/schemas/DatePrecision" }
+        separation_date: { type: [string, "null"], format: date }
+        separation_precision: { $ref: "#/components/schemas/DatePrecision" }
+        marriage_place: { type: [string, "null"], maxLength: 160 }
+        spouse_a_name_after: { type: [string, "null"], maxLength: 120 }
+        spouse_b_name_after: { type: [string, "null"], maxLength: 120 }
+        notes: { type: [string, "null"], maxLength: 4000 }
+        sources:
+          type: array
+          items: { $ref: "#/components/schemas/SourceReference" }
+        color_override: { type: [string, "null"], pattern: "^#[0-9A-Fa-f]{6}$" }
+        status: { type: string, enum: [ativo, separado, viuvo] }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
 
     ReplaceUserTreeInput:
       type: object
       additionalProperties: false
       required: [p_tree_id, p_people, p_marriages]
       properties:
-        p_tree_id:
-          type: string
-          format: uuid
+        p_tree_id: { type: string, format: uuid }
         p_people:
           type: array
+          description: Aceita itens no formato v1 (Sprint 01/02) ou v2 (enriquecido — campos extras são opcionais).
           items:
             type: object
             required: [id, name, birth, color]
             properties:
               id: { type: string, format: uuid }
               name: { type: string, minLength: 1, maxLength: 120 }
+              birth_name: { type: [string, "null"], maxLength: 120 }
+              married_name: { type: [string, "null"], maxLength: 120 }
+              nickname: { type: [string, "null"], maxLength: 80 }
+              display_name_preference: { $ref: "#/components/schemas/DisplayNamePreference" }
               birth: { type: string, format: date }
+              birth_precision: { $ref: "#/components/schemas/DatePrecision" }
               death: { type: [string, "null"], format: date }
+              death_precision: { $ref: "#/components/schemas/DatePrecision" }
               color: { type: string, pattern: "^#[0-9A-Fa-f]{6}$" }
               parent_marriage_id: { type: [string, "null"], format: uuid }
+              single_parent_id: { type: [string, "null"], format: uuid }
+              filiation_type: { $ref: "#/components/schemas/FiliationType" }
+              raised_by_marriage_id: { type: [string, "null"], format: uuid }
+              raised_by_person_id: { type: [string, "null"], format: uuid }
               is_lateral: { type: boolean }
+              birth_place: { type: [string, "null"], maxLength: 160 }
+              death_place: { type: [string, "null"], maxLength: 160 }
+              occupation: { type: [string, "null"], maxLength: 120 }
+              notes: { type: [string, "null"], maxLength: 4000 }
+              sources:
+                type: array
+                items: { $ref: "#/components/schemas/SourceReference" }
         p_marriages:
           type: array
+          description: Aceita itens v1 ou v2 (union_type default 'casamento'; marriage_date anulável apenas para 'relacionamento_nao_conjugal').
           items:
             type: object
-            required: [id, spouse_a_id, spouse_b_id, marriage_date, status]
+            required: [id, spouse_a_id, spouse_b_id, status]
             properties:
               id: { type: string, format: uuid }
               spouse_a_id: { type: string, format: uuid }
               spouse_b_id: { type: string, format: uuid }
-              marriage_date: { type: string, format: date }
+              union_type: { $ref: "#/components/schemas/UnionType" }
+              marriage_date: { type: [string, "null"], format: date }
+              marriage_precision: { $ref: "#/components/schemas/DatePrecision" }
               separation_date: { type: [string, "null"], format: date }
+              separation_precision: { $ref: "#/components/schemas/DatePrecision" }
+              marriage_place: { type: [string, "null"], maxLength: 160 }
+              spouse_a_name_after: { type: [string, "null"], maxLength: 120 }
+              spouse_b_name_after: { type: [string, "null"], maxLength: 120 }
+              notes: { type: [string, "null"], maxLength: 4000 }
+              sources:
+                type: array
+                items: { $ref: "#/components/schemas/SourceReference" }
               color_override: { type: [string, "null"], pattern: "^#[0-9A-Fa-f]{6}$" }
               status: { type: string, enum: [ativo, separado, viuvo] }
 
@@ -177,23 +227,23 @@ x-operations:
     tables: [public.trees]
     errors: [AUTH_REQUIRED, TREE_ACCESS_DENIED, TREE_SYNC_FAILED]
   listAll:
-    description: Lista people e marriages da árvore padrão do usuário autenticado (ordenados deterministicamente).
+    description: Lista people e marriages (v2) da árvore padrão do usuário autenticado (ordenados deterministicamente).
     tables: [public.trees, public.people, public.marriages]
     errors: [AUTH_REQUIRED, TREE_ACCESS_DENIED, TREE_SYNC_FAILED]
   savePerson:
-    description: Valida o estado completo da árvore e persiste (upsert) o registro em public.people.
+    description: Valida o estado completo da árvore (incluindo BR24) e persiste (upsert) o registro em public.people.
     tables: [public.people]
     errors: [AUTH_REQUIRED, TREE_VALIDATION_ERROR, TREE_ACCESS_DENIED, TREE_SYNC_FAILED]
   saveMarriage:
-    description: Valida o estado completo, persiste eventual newSpouse e realiza upsert em public.marriages.
+    description: Valida o estado completo (incluindo union_type e BR24), persiste eventual newSpouse e realiza upsert em public.marriages.
     tables: [public.people, public.marriages]
     errors: [AUTH_REQUIRED, TREE_VALIDATION_ERROR, TREE_ACCESS_DENIED, TREE_SYNC_FAILED]
   deletePerson:
-    description: Remove pessoa (casamentos em cascata e parent_marriage_id de filhos limpo via ON DELETE SET NULL).
+    description: Remove pessoa (uniões em cascata e parent_marriage_id/single_parent_id/raised_by_* limpos via ON DELETE SET NULL).
     tables: [public.people, public.marriages]
     errors: [AUTH_REQUIRED, TREE_ACCESS_DENIED, TREE_SYNC_FAILED]
   importJson:
-    description: Valida JSON/schema no cliente e substitui integralmente a árvore via RPC transacional replace_user_tree.
+    description: Valida JSON/schema v1 ou v2 no cliente e substitui integralmente a árvore via RPC transacional replace_user_tree.
     rpc: public.replace_user_tree
     errors: [AUTH_REQUIRED, TREE_IMPORT_INVALID_JSON, TREE_VALIDATION_ERROR, TREE_ACCESS_DENIED, TREE_SYNC_FAILED]
 

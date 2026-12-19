@@ -167,6 +167,7 @@ function Timeline({
             {layout.rows.map(row => <path key={row.person.id} d={`M0 ${row.y + ROW}H${layout.width}`} stroke="#e9eff0" />)}
             <path d={`M${layout.todayX} 0v${plotHeight}`} stroke="#3e896d" strokeOpacity=".7" strokeDasharray="4 4" />
             {layout.couples.map(m => {
+              if (!m.date) return null
               const [a, b] = spouseIds(m), y1 = yById.get(a)!, y2 = yById.get(b)!, x1 = layout.x(m.date), mid = (y1 + y2) / 2
               const color = layout.marriageColors.get(m.id) ?? marriageColor(m, data.people)
               return <g key={m.id} fill="none" stroke={color} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round">

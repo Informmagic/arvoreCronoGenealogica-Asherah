@@ -159,4 +159,65 @@ describe('US-005 — TreeRepository (LocalStorageRepository), validações e Imp
     const parsed = readStoredLocalTree(storage)
     expect(parsed?.people).toHaveLength(16)
   })
+
+  it('US-011 / FR33 / BR24: suporta genitor único (filho natural), relação não conjugal simultânea sem data, nomes múltiplos e filiação registral', async () => {
+    const repo = new LocalStorageRepository(createMemoryStorage())
+    const helena = seed.people.find(p => p.name === 'Helena Andrade')!
+
+    // 1. Filho natural (genitor único, sem casamento) + data aproximada + fonte
+    const filhaNatural: Person = {
+      id: '88888888-8888-4888-8888-888888888888',
+      name: 'Maria Natural',
+      birthName: 'Maria Natural',
+      birth: '1950-07-01',
+      birthPrecision: 'approx',
+      color: '#14B8A6',
+      singleParentId: helena.id,
+      birthPlace: 'Campinas, SP',
+      occupation: 'Costureira',
+      notes: 'Registro de batismo apenas com nome da mãe.',
+      sources: [{ title: 'Certidão de batismo', citation: 'Paróquia Central, livro 2' }],
+    }
+    const afterSingle = await repo.savePerson(filhaNatural)
+    expect(afterSingle.people.find(p => p.id === filhaNatural.id)?.singleParentId).toBe(helena.id)
+
+    // 2. Relação não conjugal simultânea a um casamento ativo (Carlos casado com Clara desde 2016) sem data
+    const carlos = seed.people.find(p => p.name === 'Carlos Nogueira')!
+    const parceira: Person = {
+      id: '99999999-9999-4999-8999-999999999999',
+      name: 'Patrícia Extra',
+      birth: '1975-02-10',
+      color: '#A855F7',
+    }
+    const relNaoConjugal: Marriage = {
+      id: 'aaaaaaaa-1111-4111-8111-111111111111',
+      spouseAId: carlos.id,
+      spouseBId: parceira.id,
+      unionType: 'relacionamento_nao_conjugal',
+      status: 'ativo',
+    }
+    const afterNonConjugal = await repo.saveMarriage(relNaoConjugal, parceira)
+    expect(afterNonConjugal.marriages.find(m => m.id === relNaoConjugal.id)?.date).toBeUndefined()
+
+    // 3. Filho fruto da relação não conjugal + criado pelo casamento oficial (filiação registral)
+    const carlosClara = seed.marriages.find(m => m.date === '2016-08-10')!
+    const filhoExtra: Person = {
+      id: 'bbbbbbbb-2222-4222-8222-222222222222',
+      name: 'Gabriel Extra',
+      birth: '2019-04-20',
+      color: '#10B981',
+      parentMarriageId: relNaoConjugal.id,
+      raisedByMarriageId: carlosClara.id,
+    }
+    const afterFilho = await repo.savePerson(filhoExtra)
+    expect(afterFilho.people.find(p => p.id === filhoExtra.id)?.raisedByMarriageId).toBe(carlosClara.id)
+
+    // 4. BR24: rejeita parentMarriageId e singleParentId simultâneos
+    await expect(
+      repo.savePerson({
+        ...filhaNatural,
+        parentMarriageId: seed.marriages[0].id,
+      }),
+    ).rejects.toThrow(/genitor único/i)
+  })
 })

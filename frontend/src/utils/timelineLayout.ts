@@ -1,5 +1,16 @@
-import { endOfMarriage, spouseIds, type Marriage, type NuclearEvent, type Person, type TreeData } from '../services/treeRepository'
+import {
+  endOfMarriage,
+  isConjugalUnion,
+  spouseIds,
+  unionSortDate,
+  type Marriage,
+  type NuclearEvent,
+  type Person,
+  type TreeData,
+} from '../services/treeRepository'
 import { colorDistance, distinctLineageColor, fadeColor, MIN_CROSSING_COLOR_DISTANCE, mixPigmentColors } from './colorMix'
+import { formatPartialDate, type DatePrecision } from './partialDate'
+import { resolveDisplayName } from './personNames'
 
 export interface LineSegment {
   x1: number
@@ -35,7 +46,7 @@ export function segmentsIntersect(a: LineSegment, b: LineSegment, eps = 1.5): bo
 
 export const ROW = 39, GROUP = 28, RULER = 40, PAD = 28, LABEL_GUTTER = 170
 const ms = (date: string) => Date.parse(date)
-export const formatDate = (date: string) => date.split('-').reverse().join('/')
+export const formatDate = (date: string, precision?: DatePrecision) => formatPartialDate(date, precision)
 export const yearOf = (date: string) => Number(date.slice(0, 4))
 export const localToday = () => {
   const d = new Date()
@@ -45,16 +56,38 @@ export function marriageColor(m: Marriage, people: Person[]) {
   const [a, b] = spouseIds(m).map(id => people.find(p => p.id === id)?.color ?? '#64748B')
   return m.colorOverride ?? mixPigmentColors(a, b)
 }
-export function suggestColor(data: TreeData, parentMarriageId?: string, except?: string) {
+export function suggestColor(data: TreeData, parentMarriageId?: string, except?: string, singleParentId?: string) {
   const parent = data.marriages.find(m => m.id === parentMarriageId)
-  const used = new Set(data.people.filter(p => p.id !== except && (parentMarriageId ? p.parentMarriageId === parentMarriageId || (parent && spouseIds(parent).includes(p.id)) : !p.parentMarriageId)).map(p => p.color.toLowerCase()))
+  const used = new Set(
+    data.people
+      .filter(p => {
+        if (p.id === except) return false
+        if (parentMarriageId) return p.parentMarriageId === parentMarriageId || Boolean(parent && spouseIds(parent).includes(p.id))
+        if (singleParentId) return p.singleParentId === singleParentId || p.id === singleParentId
+        return !p.parentMarriageId && !p.singleParentId
+      })
+      .map(p => p.color.toLowerCase()),
+  )
   return ['#0f766e', '#7c3aed', '#2563eb', '#be185d', '#b45309', '#047857', '#b91c1c', '#0369a1', ...Array.from({ length: 256 }, (_, i) => `#${(0x307a65 + i * 137).toString(16)}`)].find(c => !used.has(c)) ?? '#0f766e'
 }
+
+export function getBiologicalParents(p: Person, byId: Map<string, Person>, unionById: Map<string, Marriage>): Person[] {
+  if (p.parentMarriageId) {
+    const m = unionById.get(p.parentMarriageId)
+    return m ? spouseIds(m).map(id => byId.get(id)!).filter(Boolean) : []
+  }
+  if (p.singleParentId) {
+    const parent = byId.get(p.singleParentId)
+    return parent ? [parent] : []
+  }
+  return []
+}
+
 export function makeLayout(data: TreeData, expanded: Set<string>, today: string, available: number, zoom: number) {
   const { people, marriages } = data
   const byId = new Map(people.map(p => [p.id, p]))
   const union = new Map(marriages.map(m => [m.id, m]))
-  const parents = (p: Person) => { const m = union.get(p.parentMarriageId ?? ''); return m ? spouseIds(m).map(id => byId.get(id)!).filter(Boolean) : [] }
+  const parents = (p: Person) => getBiologicalParents(p, byId, union)
   function ancestors(p: Person, set: Set<string>, respectCollapsed = false) {
     if (respectCollapsed && p.lateral && !expanded.has(p.id)) return
     for (const parent of parents(p)) if (!set.has(parent.id)) { set.add(parent.id); ancestors(parent, set, respectCollapsed) }
@@ -68,9 +101,13 @@ export function makeLayout(data: TreeData, expanded: Set<string>, today: string,
   const visible = people.filter(p => !lateralAncestors.has(p.id) || visibleAncestors.has(p.id) || required.has(p.id))
   const visibleIds = new Set(visible.map(p => p.id))
   const generation = new Map(visible.map(p => [p.id, 0]))
-  const couples = marriages.filter(m => spouseIds(m).every(id => visibleIds.has(id))).sort((a, b) => a.date.localeCompare(b.date))
-  // Propagate generations through parent links and across spouses. Bound passes
-  // for valid pedigrees with unions between different generations.
+  const allVisibleUnions = marriages
+    .filter(m => spouseIds(m).every(id => visibleIds.has(id)))
+    .sort((a, b) => unionSortDate(a, people).localeCompare(unionSortDate(b, people)))
+  const couples = allVisibleUnions.filter(isConjugalUnion)
+  const nonConjugalUnions = allVisibleUnions.filter(m => !isConjugalUnion(m))
+
+  // Propagate generations through parent links and across conjugal spouses.
   for (let step = 0; step < visible.length; step++) {
     let changed = false
     const set = (id: string, n: number) => { if (n > generation.get(id)!) { generation.set(id, n); changed = true } }
@@ -109,7 +146,11 @@ export function makeLayout(data: TreeData, expanded: Set<string>, today: string,
   const year = yearOf(today)
   const naturalStart = Math.min(year, ...visible.map(p => yearOf(p.birth)))
   const earliest = naturalStart === year && !visible.length ? year - 50 : Math.max(1, naturalStart - 5)
-  const latest = Math.max(year, ...visible.flatMap(p => [yearOf(p.birth), p.death ? yearOf(p.death) : year]), ...couples.flatMap(m => [yearOf(m.date), m.separation ? yearOf(m.separation) : year])) + 5
+  const latest = Math.max(
+    year,
+    ...visible.flatMap(p => [yearOf(p.birth), p.death ? yearOf(p.death) : year]),
+    ...allVisibleUnions.flatMap(m => [m.date ? yearOf(m.date) : year, m.separation ? yearOf(m.separation) : year]),
+  ) + 5
   const yearDate = (n: number) => `${String(n).padStart(4, '0')}-01-01`
   const start = ms(yearDate(earliest)), stop = ms(yearDate(latest))
   const width = Math.max(310, available, zoom * (latest - earliest) + PAD + LABEL_GUTTER)
@@ -127,7 +168,7 @@ export function makeLayout(data: TreeData, expanded: Set<string>, today: string,
     const [a, b] = spouseIds(m)
     const y1 = yById.get(a)
     const y2 = yById.get(b)
-    if (y1 === undefined || y2 === undefined) continue
+    if (y1 === undefined || y2 === undefined || !m.date) continue
     const x1 = x(m.date)
     const mid = (y1 + y2) / 2
     const segs: LineSegment[] = [{ x1, y1, x2: x1, y2 }]
@@ -146,13 +187,34 @@ export function makeLayout(data: TreeData, expanded: Set<string>, today: string,
     segmentsByMarriage.set(m.id, segs)
   }
 
+  for (const m of nonConjugalUnions) {
+    const [a, b] = spouseIds(m)
+    const y1 = yById.get(a)
+    const y2 = yById.get(b)
+    if (y1 === undefined || y2 === undefined) continue
+    const segs: LineSegment[] = []
+    for (const row of rows) {
+      const child = row.person
+      if (child.parentMarriageId !== m.id || (child.lateral && !expanded.has(child.id))) continue
+      const x2 = x(child.birth)
+      const y3 = row.y + ROW / 2
+      const elbow = Math.max(PAD, x2 - 18)
+      segs.push(
+        { x1: elbow, y1, x2: elbow, y2: y3 },
+        { x1: elbow, y1: y2, x2: elbow, y2: y3 },
+        { x1: elbow, y1: y3, x2, y2: y3 },
+      )
+    }
+    segmentsByMarriage.set(m.id, segs)
+  }
+
   const crossingPairs: [string, string][] = []
   const crossingNeighbors = new Map<string, Set<string>>()
-  for (let i = 0; i < couples.length; i++) {
-    const mA = couples[i]
+  for (let i = 0; i < allVisibleUnions.length; i++) {
+    const mA = allVisibleUnions[i]
     const segsA = segmentsByMarriage.get(mA.id) ?? []
-    for (let j = i + 1; j < couples.length; j++) {
-      const mB = couples[j]
+    for (let j = i + 1; j < allVisibleUnions.length; j++) {
+      const mB = allVisibleUnions[j]
       const segsB = segmentsByMarriage.get(mB.id) ?? []
       const crosses = segsA.some(sa => segsB.some(sb => segmentsIntersect(sa, sb)))
       if (crosses) {
@@ -167,7 +229,7 @@ export function makeLayout(data: TreeData, expanded: Set<string>, today: string,
 
   const marriageColors = new Map<string, string>(marriages.map(m => [m.id, marriageColor(m, people)]))
   const assigned = new Set<string>()
-  for (const m of couples) {
+  for (const m of allVisibleUnions) {
     const base = marriageColors.get(m.id) ?? marriageColor(m, people)
     const neighbors = [...(crossingNeighbors.get(m.id) ?? [])].filter(id => assigned.has(id))
     const avoid = neighbors.map(id => marriageColors.get(id)!).filter(Boolean)
@@ -178,36 +240,102 @@ export function makeLayout(data: TreeData, expanded: Set<string>, today: string,
     assigned.add(m.id)
   }
 
-  return { rows, groups, height: y, width, x, ticks, todayX: x(today), couples, marriageColors, crossingPairs }
+  return {
+    rows,
+    groups,
+    height: y,
+    width,
+    x,
+    ticks,
+    todayX: x(today),
+    couples,
+    nonConjugalUnions,
+    marriageColors,
+    crossingPairs,
+  }
 }
+
 export function personHistory(person: Person, data: TreeData, resolvedMarriageColors?: Map<string, string>) {
   const events: NuclearEvent[] = []
   const segments = [{ date: person.birth, color: person.color }]
-  const add = (type: NuclearEvent['type'], date: string | undefined, label: string, relatedPersonId?: string, marriageId?: string) => {
+  const add = (
+    type: NuclearEvent['type'],
+    date: string | undefined,
+    label: string,
+    relatedPersonId?: string,
+    marriageId?: string,
+    datePrecision?: DatePrecision,
+  ) => {
     if (!date || date < person.birth || (person.death && date > person.death)) return
-    events.push({ id: `${person.id}:${type}:${relatedPersonId ?? ''}:${marriageId ?? ''}:${date}`, personId: person.id, relatedPersonId, marriageId, type, date, label })
+    events.push({
+      id: `${person.id}:${type}:${relatedPersonId ?? ''}:${marriageId ?? ''}:${date}`,
+      personId: person.id,
+      relatedPersonId,
+      marriageId,
+      date,
+      datePrecision,
+      type,
+      label,
+    })
   }
-  const unions = data.marriages.filter(m => spouseIds(m).includes(person.id)).sort((a, b) => a.date.localeCompare(b.date))
+  const unions = data.marriages
+    .filter(m => spouseIds(m).includes(person.id))
+    .sort((a, b) => unionSortDate(a, data.people).localeCompare(unionSortDate(b, data.people)))
+
   for (const m of unions) {
-    const spouse = data.people.find(p => spouseIds(m).includes(p.id) && p.id !== person.id)!
-    add('casamento', m.date, `Casamento com ${spouse.name}`, spouse.id, m.id)
-    segments.push({ date: m.date, color: resolvedMarriageColors?.get(m.id) ?? marriageColor(m, data.people) })
-    const end = endOfMarriage(m, data.people)
-    if (end && (!person.death || end <= person.death) && (m.separation === end || spouse.death === end)) {
-      const separated = m.separation === end
-      add(separated ? 'separacao' : 'viuvez', end, separated ? `Separação de ${spouse.name}` : `Viuvez · falecimento de ${spouse.name}`, spouse.id, m.id)
-      segments.push({ date: end, color: fadeColor(person.color) })
+    const spouse = data.people.find(p => spouseIds(m).includes(p.id) && p.id !== person.id)
+    if (!spouse) continue
+    const spouseName = resolveDisplayName(spouse)
+    if (isConjugalUnion(m) && m.date) {
+      const unionWord = m.unionType === 'uniao_estavel' ? 'União estável com' : 'Casamento com'
+      add('casamento', m.date, `${unionWord} ${spouseName}`, spouse.id, m.id, m.datePrecision)
+      segments.push({ date: m.date, color: resolvedMarriageColors?.get(m.id) ?? marriageColor(m, data.people) })
+      const end = endOfMarriage(m, data.people)
+      if (end && (!person.death || end <= person.death) && (m.separation === end || spouse.death === end)) {
+        const separated = m.separation === end
+        add(
+          separated ? 'separacao' : 'viuvez',
+          end,
+          separated ? `Separação de ${spouseName}` : `Viuvez · falecimento de ${spouseName}`,
+          spouse.id,
+          m.id,
+          separated ? m.separationPrecision : spouse.deathPrecision,
+        )
+        segments.push({ date: end, color: fadeColor(person.color) })
+      }
     }
+    // Children from BOTH conjugal and non-conjugal unions are immediate nuclear events (BR06 + BR24)
     for (const child of data.people.filter(p => p.parentMarriageId === m.id)) {
-      add('filho', child.birth, `Nascimento de ${child.name}`, child.id, m.id)
-      add('falecimento', child.death, `Falecimento de ${child.name} (filho/a)`, child.id, m.id)
+      const childName = resolveDisplayName(child)
+      add('filho', child.birth, `Nascimento de ${childName}`, child.id, m.id, child.birthPrecision)
+      add('falecimento', child.death, `Falecimento de ${childName} (filho/a)`, child.id, m.id, child.deathPrecision)
     }
   }
+
+  // Single-parent children (FR33 / BR24)
+  for (const child of data.people.filter(p => p.singleParentId === person.id)) {
+    const childName = resolveDisplayName(child)
+    add('filho', child.birth, `Nascimento de ${childName}`, child.id, undefined, child.birthPrecision)
+    add('falecimento', child.death, `Falecimento de ${childName} (filho/a)`, child.id, undefined, child.deathPrecision)
+  }
+
+  // Direct ascendants (2-parent union OR single parent)
   const parentUnion = data.marriages.find(m => m.id === person.parentMarriageId)
-  if (parentUnion) for (const parent of data.people.filter(p => spouseIds(parentUnion).includes(p.id))) add('falecimento', parent.death, `Falecimento de ${parent.name} (ascendente direto)`, parent.id, parentUnion.id)
-  add('obito', person.death, `Óbito de ${person.name}`)
+  if (parentUnion) {
+    for (const parent of data.people.filter(p => spouseIds(parentUnion).includes(p.id))) {
+      add('falecimento', parent.death, `Falecimento de ${resolveDisplayName(parent)} (ascendente direto)`, parent.id, parentUnion.id, parent.deathPrecision)
+    }
+  } else if (person.singleParentId) {
+    const singleParent = data.people.find(p => p.id === person.singleParentId)
+    if (singleParent) {
+      add('falecimento', singleParent.death, `Falecimento de ${resolveDisplayName(singleParent)} (ascendente direto)`, singleParent.id, undefined, singleParent.deathPrecision)
+    }
+  }
+
+  add('obito', person.death, `Óbito de ${resolveDisplayName(person)}`, undefined, undefined, person.deathPrecision)
   return { segments: segments.sort((a, b) => a.date.localeCompare(b.date)), events: events.sort((a, b) => a.date.localeCompare(b.date)) }
 }
+
 export function lineage(id: string, data: TreeData) {
   const ids = new Set([id])
   for (const direction of ['up', 'down']) {
@@ -215,13 +343,23 @@ export function lineage(id: string, data: TreeData) {
     const visit = (current: string) => {
       if (seen.has(current)) return
       seen.add(current); ids.add(current)
+      const currentPerson = data.people.find(p => p.id === current)
       const next = direction === 'up'
-        ? data.marriages.filter(m => data.people.find(p => p.id === current)?.parentMarriageId === m.id).flatMap(spouseIds)
-        : data.people.filter(p => data.marriages.some(m => m.id === p.parentMarriageId && spouseIds(m).includes(current))).map(p => p.id)
+        ? [
+            ...data.marriages.filter(m => currentPerson?.parentMarriageId === m.id).flatMap(spouseIds),
+            ...(currentPerson?.singleParentId ? [currentPerson.singleParentId] : []),
+          ]
+        : data.people
+            .filter(
+              p =>
+                p.singleParentId === current ||
+                data.marriages.some(m => m.id === p.parentMarriageId && spouseIds(m).includes(current)),
+            )
+            .map(p => p.id)
       next.forEach(visit)
     }
     visit(id)
   }
-  data.marriages.filter(m => spouseIds(m).includes(id)).flatMap(spouseIds).forEach(s => ids.add(s))
+  data.marriages.filter(m => isConjugalUnion(m) && spouseIds(m).includes(id)).flatMap(spouseIds).forEach(s => ids.add(s))
   return ids
 }
