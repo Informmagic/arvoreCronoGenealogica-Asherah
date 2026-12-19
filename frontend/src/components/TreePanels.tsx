@@ -29,20 +29,12 @@ import {
 } from '../utils/partialDate'
 import { formatMaidenSubtitle, resolveDisplayName } from '../utils/personNames'
 import { formatDate, marriageColor, personHistory, suggestColor } from '../utils/timelineLayout'
+import type { MediaItem, SupabaseMediaService } from '../services/supabaseMediaService'
+import { MediaGallerySection, PersonAvatarHeader } from './MediaGallerySection'
+import { button, eventIcon, primary, type Editor } from './treePanelShared'
 
-export const button = 'inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg border border-[#dce5e4] bg-white px-3.5 text-sm font-semibold text-[#263d39] hover:border-[#9abbb1] hover:bg-[#f3f9f6] focus-visible:outline-[#16644f] disabled:cursor-not-allowed disabled:opacity-60'
-export const primary = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#14634e] px-4 text-sm font-semibold text-white hover:bg-[#0e4e3d] focus-visible:outline-[#14634e] disabled:cursor-not-allowed disabled:opacity-60'
 const input = 'min-h-11 w-full rounded-lg border border-[#cddbd7] bg-white px-3 text-sm text-[#192e29] focus-visible:outline-[#14634e]'
 const compactInput = 'min-h-9 w-full rounded-lg border border-[#cddbd7] bg-white px-2.5 text-xs text-[#192e29] focus-visible:outline-[#14634e]'
-export const eventIcon: Record<NuclearEvent['type'], IconName> = { casamento: 'rings', separacao: 'broken', viuvez: 'cross', filho: 'child', falecimento: 'cross', obito: 'cross' }
-export const initials = (name: string) => name.trim().split(/\s+/).filter((_, i, parts) => i === 0 || i === parts.length - 1).map(p => p[0]).join('').toUpperCase()
-
-export type Editor =
-  | { type: 'person'; person?: Person; parent?: string; singleParent?: string; parentOptions?: string[] }
-  | { type: 'marriage'; personId?: string }
-  | { type: 'separation'; personId?: string }
-  | { type: 'delete'; person: Person }
-  | { type: 'import'; file: File }
 
 const FILIATION_LABELS: Record<FiliationType, string> = {
   biologica: 'Biológica',
@@ -617,6 +609,9 @@ export function PersonDrawer({
   today,
   selectedEvent,
   marriageColors,
+  mediaService,
+  personMedia = [],
+  onMediaChanged,
   close,
   edit,
 }: {
@@ -625,6 +620,9 @@ export function PersonDrawer({
   today: string
   selectedEvent?: string
   marriageColors?: Map<string, string>
+  mediaService?: SupabaseMediaService | null
+  personMedia?: MediaItem[]
+  onMediaChanged?: (updater: (prev: MediaItem[]) => MediaItem[], message: string) => void
   close: () => void
   edit: (editor: Editor) => void
 }) {
@@ -634,6 +632,9 @@ export function PersonDrawer({
   const singleParent = person.singleParentId ? data.people.find(p => p.id === person.singleParentId) : undefined
   const raisedByMarriage = person.raisedByMarriageId ? data.marriages.find(m => m.id === person.raisedByMarriageId) : undefined
   const raisedByPerson = person.raisedByPersonId ? data.people.find(p => p.id === person.raisedByPersonId) : undefined
+  const avatarItem = personMedia.find(m => m.kind === 'avatar')
+  const galleryItems = personMedia.filter(m => m.kind === 'gallery')
+  const handleMediaChanged = onMediaChanged ?? (() => {})
 
   const shownName = resolveDisplayName(person)
   const maidenSubtitle = formatMaidenSubtitle(person)
@@ -653,6 +654,13 @@ export function PersonDrawer({
 
   return (
     <Frame title={shownName} subtitle={subtitleParts.join(' · ') || undefined} close={close} drawer note={dateRangeNote}>
+      <PersonAvatarHeader
+        personId={person.id}
+        personName={shownName}
+        mediaService={mediaService ?? null}
+        avatar={avatarItem}
+        onMediaChanged={handleMediaChanged}
+      />
       <div className="mb-5 flex flex-wrap gap-2">
         <button className={button} onClick={() => edit({ type: 'person', person })}><Icon name="edit" width={16} height={16} /> Editar / vincular pais</button>
         <button className={button} onClick={() => edit({ type: 'delete', person })} aria-label="Excluir pessoa"><Icon name="trash" width={18} height={18} /></button>
@@ -746,6 +754,14 @@ export function PersonDrawer({
           )}
         </section>
       )}
+
+      <MediaGallerySection
+        personId={person.id}
+        personName={shownName}
+        mediaService={mediaService ?? null}
+        gallery={galleryItems}
+        onMediaChanged={handleMediaChanged}
+      />
 
       <h3 className="mb-3 font-display text-2xl">Linha do tempo</h3>
       <ol className="ml-3 grid gap-2 border-l border-[#c9dbd4]">

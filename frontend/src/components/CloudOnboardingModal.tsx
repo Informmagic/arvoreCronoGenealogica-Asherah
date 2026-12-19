@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import Icon from './Icons'
-import { button, primary } from './TreePanels'
+import { button, primary } from './treePanelShared'
 import type { TreeData } from '../services/treeRepository'
 
 interface CloudOnboardingModalProps {
