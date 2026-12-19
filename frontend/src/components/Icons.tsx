@@ -21,6 +21,7 @@ const paths = {
   trash: <path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/>,
   info: <><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></>,
   check: <path d="m5 12 4 4L19 6"/>,
+  alert: <path d="M12 9v4m0 4h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/>,
   leaf: <path d="M5 19c5-1 10-6 13-13M5 19c-5-9 2-15 15-15 0 12-7 18-15 15Z"/>,
 }
 export type IconName = keyof typeof paths
