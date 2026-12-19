@@ -6,7 +6,7 @@
 **Prioridade:** Media  
 **Story Points:** 2  
 **Sprint:** Sprint 03  
-**Status:** To Do  
+**Status:** Done  
 **Behavior Change Esperado:** NO  
 
 ---

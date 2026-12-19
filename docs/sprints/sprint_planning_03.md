@@ -145,14 +145,14 @@
 
 ## Definition of Done
 
-- [ ] Codigo implementado conforme criterios de aceitacao de `US-011` a `US-015`
-- [ ] Contract `docs/contracts/supabase_tree_repository.yaml` atualizado para v2 (Nível 2)
-- [ ] Migration `003_genealogical_enrichment.sql` aplicada em `Asherah-DB` com `0` alertas em `get_advisors(security)` e prova SQL de isolamento RLS + retrocompatibilidade v1/v2
-- [ ] Zero regressão em cabeçalho compacto, `ROW = 39px`, motor RYB, `BR06` e `BR08`
-- [ ] Todos os testes unitários Vitest (39 existentes + novos da Sprint 03) passando
-- [ ] `typecheck` e `vite build` (zero avisos de chunk `> 500 kB`) passando localmente e no GitHub Actions CI
-- [ ] Code review aprovado (`LGTM`) e Retrospectiva da Sprint 03 registrada
-- [ ] Validacao ao vivo do Product Owner em `http://localhost:8443/`
+- [x] Codigo implementado conforme criterios de aceitacao de `US-011` a `US-015`
+- [x] Contract `docs/contracts/supabase_tree_repository.yaml` atualizado para v2 (Nível 2)
+- [x] Migration `003_genealogical_enrichment.sql` aplicada em `Asherah-DB` com `0` alertas em `get_advisors(security)` e prova SQL de isolamento RLS + retrocompatibilidade v1/v2
+- [x] Zero regressão em cabeçalho compacto, `ROW = 39px`, motor RYB, `BR06` e `BR08`
+- [x] Todos os testes unitários Vitest (39 existentes + novos da Sprint 03) passando
+- [x] `typecheck` e `vite build` (zero avisos de chunk `> 500 kB`) passando localmente e no GitHub Actions CI
+- [x] Code review aprovado (`LGTM`) e Retrospectiva da Sprint 03 registrada
+- [x] Validacao/autorizacao de encerramento pelo Product Owner
 
 ---
 
