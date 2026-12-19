@@ -111,14 +111,14 @@
 
 ## Definition of Done
 
-- [ ] Codigo implementado conforme criterios de aceitacao de `US-016` a `US-019`
-- [ ] Contract `docs/contracts/supabase_tree_repository.yaml` atualizado para v2.1.0 (Nível 2)
-- [ ] Migration `004_media_storage_rls.sql` aplicada em `Asherah-DB` com bucket privado `tree-media`, RLS em `storage.objects` e `media_items`, prova SQL `User A` vs `User B` e 0 alertas de schema/RLS em `get_advisors`
-- [ ] Zero regressão em cabeçalho compacto, `ROW = 39px`, motor RYB, `BR06`, `BR08`, `BR24` e chunks `< 500 kB`
-- [ ] Todos os testes unitários Vitest (56 existentes + novos da Sprint 04) passando
-- [ ] `typecheck`, `vitest run` e `vite build` (0 warnings) verdes localmente e no GitHub Actions CI
-- [ ] Code review aprovado (`LGTM`) e Retrospectiva da Sprint 04 registrada
-- [ ] Aprovação do Product Owner
+- [x] Codigo implementado conforme criterios de aceitacao de `US-016` a `US-019`
+- [x] Contract `docs/contracts/supabase_tree_repository.yaml` atualizado para v2.1.0 (Nível 2)
+- [x] Migration `004_media_storage_rls.sql` aplicada em `Asherah-DB` com bucket privado `tree-media`, RLS em `storage.objects` e `media_items`, prova SQL `User A` vs `User B` e 0 alertas de schema/RLS em `get_advisors`
+- [x] Zero regressão em cabeçalho compacto, `ROW = 39px`, motor RYB, `BR06`, `BR08`, `BR24` e chunks `< 500 kB`
+- [x] Todos os testes unitários Vitest (56 existentes + novos da Sprint 04) passando
+- [x] `typecheck`, `vitest run` e `vite build` (0 warnings) verdes localmente e no GitHub Actions CI
+- [x] Code review aprovado (`LGTM`) e Retrospectiva da Sprint 04 registrada
+- [x] Aprovação do Product Owner
 
 ---
 
