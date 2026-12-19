@@ -3,12 +3,14 @@ import type { Session } from '@supabase/supabase-js'
 import Icon, { type IconName } from './components/Icons'
 import { AuthScreen } from './components/AuthScreen'
 import { CloudOnboardingModal } from './components/CloudOnboardingModal'
+import { ConsistencyPopover } from './components/ConsistencyPopover'
 import { EditorPanel, eventIcon, initials, PersonDrawer, type Editor } from './components/TreePanels'
 import { getSupabaseClient, isSupabaseConfigured } from './services/supabaseClient'
 import { RepositoryError } from './services/supabaseErrors'
 import { SupabaseTreeRepository } from './services/supabaseTreeRepository'
 import {
   hasStoredLocalTree,
+  isConjugalUnion,
   LocalStorageRepository,
   readStoredLocalTree,
   seed,
@@ -17,7 +19,10 @@ import {
   type TreeData,
   type TreeRepository,
 } from './services/treeRepository'
+import { checkTreeConsistency } from './utils/consistencyChecker'
 import { getReadableTextColor } from './utils/colorMix'
+import { isApproximatePrecision } from './utils/partialDate'
+import { formatMaidenSubtitle, resolveDisplayName } from './utils/personNames'
 import { formatDate, lineage, localToday, makeLayout, marriageColor, personHistory, ROW, GROUP, RULER, yearOf } from './utils/timelineLayout'
 
 const localRepository: TreeRepository = new LocalStorageRepository()
@@ -39,12 +44,23 @@ function StatPill({ icon, value, label, tone }: { icon: IconName; value: string 
 
 function LifeBar({ person, data, x, today, open, marriageColors }: { person: Person; data: TreeData; x: (date: string) => number; today: string; open: (event?: string) => void; marriageColors: Map<string, string> }) {
   const { segments, events } = personHistory(person, data, marriageColors)
+  const shownName = resolveDisplayName(person)
+  const maiden = formatMaidenSubtitle(person)
   const start = x(person.birth), end = Math.max(start, x(person.death ?? today)), width = end - start
   const parents = data.marriages.find(m => m.id === person.parentMarriageId)
-  const parentColor = parents ? (marriageColors.get(parents.id) ?? marriageColor(parents, data.people)) : undefined
+  const singleParent = person.singleParentId ? data.people.find(p => p.id === person.singleParentId) : undefined
+  const parentColor = parents
+    ? (marriageColors.get(parents.id) ?? marriageColor(parents, data.people))
+    : singleParent
+      ? singleParent.color
+      : undefined
+  const hasInheritedBorder = Boolean(parents || singleParent)
+  const approxBirth = isApproximatePrecision(person.birthPrecision)
+  const approxDeath = Boolean(person.death && isApproximatePrecision(person.deathPrecision))
+
   const marks = events.map(event => ({ ...event, position: x(event.date) - start })).filter(event => event.position >= 0 && event.position <= width)
   const firstStop = Math.min(width, segments[1] ? x(segments[1].date) - start : width, marks[0] ? marks[0].position - 12 : width)
-  const inside = firstStop > person.name.length * 7.2 + 24
+  const inside = firstStop > shownName.length * 7.2 + 24
   const stops = [segments[0].color + ' 0px']
   for (let i = 1; i < segments.length; i++) {
     const point = x(segments[i].date) - start
@@ -53,20 +69,39 @@ function LifeBar({ person, data, x, today, open, marriageColors }: { person: Per
     stops.push(`${segments[i - 1].color} ${point - half}px`, `${segments[i].color} ${point + half}px`)
   }
   const barBackground = stops.length > 1 ? `linear-gradient(to right, ${stops.join(', ')})` : person.color
-  const barTitle = `${person.name} · ${formatDate(person.birth)} – ${person.death ? formatDate(person.death) : 'Em vida'}`
+  const birthText = formatDate(person.birth, person.birthPrecision)
+  const deathText = person.death ? formatDate(person.death, person.deathPrecision) : 'Em vida'
+  const barTitle = `${shownName}${maiden ? ` (${maiden})` : ''} · ${birthText} – ${deathText}`
+
   return <div className="absolute top-0" style={{ left: `calc(var(--labels) + ${start}px)`, width: Math.max(2, width), height: ROW }}>
-    <div aria-hidden="true" className={`absolute inset-x-0 top-[6px] h-[27px] rounded-l-[5px] ${person.death ? 'rounded-r-[4px] border-r-2 border-solid border-r-[#172e28]/65' : 'border-r-2 border-dashed border-r-[#213e38]/80'}`} style={{ background: barBackground, backgroundOrigin: 'border-box', borderLeft: `${parents ? 7 : 2}px solid ${parentColor ?? '#52645f'}` }}>
-      {inside && <span className="absolute top-1/2 left-2 -translate-y-1/2 whitespace-nowrap text-[13px] font-semibold" style={{ color: getReadableTextColor(person.color) }}>{person.name}</span>}
+    <div
+      aria-hidden="true"
+      className={`absolute inset-x-0 top-[6px] h-[27px] rounded-l-[5px] ${
+        person.death
+          ? `rounded-r-[4px] border-r-2 ${approxDeath ? 'border-dotted border-r-[#172e28]/70' : 'border-solid border-r-[#172e28]/65'}`
+          : 'border-r-2 border-dashed border-r-[#213e38]/80'
+      }`}
+      style={{
+        background: barBackground,
+        backgroundOrigin: 'border-box',
+        borderLeft: `${hasInheritedBorder ? 7 : 2}px ${approxBirth ? 'dashed' : 'solid'} ${parentColor ?? '#52645f'}`,
+      }}
+    >
+      {inside && (
+        <span className="absolute top-1/2 left-2 -translate-y-1/2 whitespace-nowrap text-[13px] font-semibold" style={{ color: getReadableTextColor(person.color) }}>
+          {approxBirth ? '~ ' : ''}{shownName}
+        </span>
+      )}
     </div>
     <button className={`absolute top-0 left-0 z-10 flex h-full items-center rounded-sm text-left focus-visible:outline-[#123b30] ${inside ? 'w-full' : 'w-max min-w-full'}`} title={barTitle} aria-label={`Abrir ficha de ${barTitle}`} onClick={() => open()}>
-      {!inside && <span className="block pl-2 text-xs leading-[1.15] font-semibold text-[#17342b]" style={{ marginLeft: width }}><span className="block whitespace-nowrap">{person.name}</span><span className="block whitespace-nowrap font-normal text-[#4b625b]">({formatDate(person.birth)} – {person.death ? formatDate(person.death) : 'em vida'})</span></span>}
+      {!inside && <span className="block pl-2 text-xs leading-[1.15] font-semibold text-[#17342b]" style={{ marginLeft: width }}><span className="block whitespace-nowrap">{shownName}</span><span className="block whitespace-nowrap font-normal text-[#4b625b] tabular-nums">({birthText} – {person.death ? deathText : 'em vida'})</span></span>}
     </button>
     {marks.map((event, i) => {
       const before = i ? event.position - marks[i - 1].position : 50
       const after = i < marks.length - 1 ? marks[i + 1].position - event.position : 50
       const dense = Math.min(before, after) < 19
       const targetWidth = Math.max(9, Math.min(40, before, after))
-      const exact = `${formatDate(event.date)} · ${event.label}`
+      const exact = `${formatDate(event.date, event.datePrecision)} · ${event.label}`
       const short = event.type === 'viuvez' ? 'Viuvez' : event.type === 'separacao' ? 'Separação' : ''
       const nextSegment = segments.find(s => x(s.date) - start > event.position + .1)
       const canLabel = short && !dense && Math.min(width - event.position, after === 50 && i === marks.length - 1 ? Infinity : after, nextSegment ? x(nextSegment.date) - start - event.position : Infinity) > short.length * 7.2 + 22
@@ -113,6 +148,7 @@ function Timeline({
     return () => obs.disconnect()
   }, [])
   const layout = makeLayout(data, expanded, today, available, zoom)
+  const consistencyIssues = useMemo(() => checkTreeConsistency(data, today), [data, today])
   useEffect(() => { onMarriageColors?.(layout.marriageColors) }, [data, expanded, today, available, zoom])
   const selectedFocus = focus ?? hover
   const highlighted = selectedFocus ? lineage(selectedFocus, data) : null
@@ -138,6 +174,7 @@ function Timeline({
         </div>
         <button type="button" title="Arrastar para navegar" aria-label="Arrastar para navegar" aria-pressed={drag} className={`${compactButton} !min-h-8 !px-2 ${drag ? '!bg-[#e4f2eb] !text-[#125440]' : ''}`} onClick={() => setDrag(!drag)}><Icon name="drag" width={16} height={16} /></button>
         <button type="button" aria-expanded={legend} className={`${compactButton} !min-h-8 ${legend ? '!bg-[#e4f2eb]' : ''}`} onClick={() => setLegend(!legend)}><Icon name="layers" width={15} height={15} /> Casais</button>
+        <ConsistencyPopover issues={consistencyIssues} onSelectPerson={id => open(id)} />
       </div>
       <div className="flex items-center gap-3 text-xs text-[#4b625b]">
         {focus && <button type="button" onClick={() => { setFocus(undefined); setHover(undefined) }} className="inline-flex min-h-8 items-center gap-1 rounded-md bg-[#e4f2eb] px-2.5 text-xs font-semibold text-[#14634e] hover:bg-[#d4ebe0]"><Icon name="close" width={13} height={13} /> Limpar foco</button>}
@@ -145,9 +182,21 @@ function Timeline({
       </div>
     </header>
     {legend && <div className="flex flex-wrap gap-x-4 gap-y-1.5 border-b border-[#dfe8e5] bg-[#f7faf9] px-3 py-2 text-xs sm:text-sm text-[#36534b]">
-      <span className="font-bold">Cores dos casais</span>
-      {data.marriages.map(m => <span key={m.id} className="inline-flex items-center gap-1.5"><i className="size-3 shrink-0 rounded" style={{ background: layout.marriageColors.get(m.id) ?? marriageColor(m, data.people) }} />{spouseIds(m).map(id => data.people.find(p => p.id === id)?.name.split(' ')[0]).join(' + ')}</span>)}
-      {!data.marriages.length && <span>Nenhum casamento registrado.</span>}
+      <span className="font-bold">Cores das uniões</span>
+      {data.marriages.map(m => (
+        <span key={m.id} className="inline-flex items-center gap-1.5">
+          <i
+            className={`size-3 shrink-0 rounded ${!isConjugalUnion(m) ? 'border border-dashed border-[#173d34]' : ''}`}
+            style={{ background: layout.marriageColors.get(m.id) ?? marriageColor(m, data.people) }}
+          />
+          {spouseIds(m).map(id => {
+            const p = data.people.find(item => item.id === id)
+            return p ? resolveDisplayName(p).split(' ')[0] : '?'
+          }).join(' + ')}
+          {!isConjugalUnion(m) && <span className="text-[11px] text-[#5c726b]">(não conjugal)</span>}
+        </span>
+      ))}
+      {!data.marriages.length && <span>Nenhuma união registrada.</span>}
     </div>}
     <div ref={scroll} role="region" aria-label="Canvas cronológico rolável" tabIndex={0} className={`relative min-h-[262px] flex-1 overflow-auto bg-[#F8FAFC] [scrollbar-color:#a9bcb5_#edf3f0] focus-visible:outline-[#14634e] focus-visible:outline-offset-[-2px] max-lg:h-[68dvh] max-lg:flex-none ${drag ? 'touch-none select-none' : ''} ${dragging ? 'cursor-grabbing' : drag ? 'cursor-grab' : ''}`}
       onPointerDown={startDrag} onPointerMove={e => { if (grab.current?.id === e.pointerId) { e.currentTarget.scrollLeft = grab.current.left + grab.current.x - e.clientX; e.currentTarget.scrollTop = grab.current.top + grab.current.y - e.clientY } }}
@@ -166,6 +215,8 @@ function Timeline({
             {layout.ticks.map(t => <path key={t.year} d={`M${t.x} 0v${plotHeight}`} stroke="#E2E8F0" />)}
             {layout.rows.map(row => <path key={row.person.id} d={`M0 ${row.y + ROW}H${layout.width}`} stroke="#e9eff0" />)}
             <path d={`M${layout.todayX} 0v${plotHeight}`} stroke="#3e896d" strokeOpacity=".7" strokeDasharray="4 4" />
+
+            {/* Conjugal unions (solid vertical stem + orthogonal child connectors) */}
             {layout.couples.map(m => {
               if (!m.date) return null
               const [a, b] = spouseIds(m), y1 = yById.get(a)!, y2 = yById.get(b)!, x1 = layout.x(m.date), mid = (y1 + y2) / 2
@@ -179,26 +230,73 @@ function Timeline({
                 })}
               </g>
             })}
+
+            {/* Non-conjugal biological unions (BR24: dashed RYB connectors without conjugal stem) */}
+            {layout.nonConjugalUnions.map(m => {
+              const [a, b] = spouseIds(m), y1 = yById.get(a), y2 = yById.get(b)
+              if (y1 === undefined || y2 === undefined) return null
+              const color = layout.marriageColors.get(m.id) ?? marriageColor(m, data.people)
+              return <g key={m.id} fill="none" stroke={color} strokeWidth="2" strokeDasharray="5 4" strokeLinejoin="round" strokeLinecap="round">
+                {layout.rows.filter(({ person }) => person.parentMarriageId === m.id && (!person.lateral || expanded.has(person.id))).map(({ person, y }) => {
+                  const x2 = layout.x(person.birth), y3 = y + ROW / 2
+                  const elbow = Math.max(12, x2 - 18)
+                  const op = highlighted && !(highlighted.has(person.id) && (highlighted.has(a) || highlighted.has(b))) ? .22 : .85
+                  return <g key={person.id} opacity={op}>
+                    <path d={`M${elbow} ${y1}V${y3}H${x2}`} />
+                    <path d={`M${elbow} ${y2}V${y3}`} />
+                  </g>
+                })}
+              </g>
+            })}
+
+            {/* Single-parent children (FR33: connector in single parent's color) */}
+            {layout.rows
+              .filter(({ person }) => person.singleParentId && (!person.lateral || expanded.has(person.id)))
+              .map(({ person, y }) => {
+                const parent = data.people.find(p => p.id === person.singleParentId)
+                const yParent = parent ? yById.get(parent.id) : undefined
+                if (!parent || yParent === undefined) return null
+                const xChild = layout.x(person.birth), yChild = y + ROW / 2
+                const elbow = Math.max(12, xChild - 14)
+                const r = Math.max(0, Math.min(6, Math.abs(yChild - yParent) / 2))
+                const dir = Math.sign(yChild - yParent)
+                const op = highlighted && !(highlighted.has(person.id) && highlighted.has(parent.id)) ? .22 : .85
+                return (
+                  <path
+                    key={`single:${person.id}`}
+                    fill="none"
+                    stroke={parent.color}
+                    strokeWidth="2"
+                    strokeDasharray="6 3"
+                    strokeLinejoin="round"
+                    strokeLinecap="round"
+                    opacity={op}
+                    d={`M${elbow} ${yParent}V${yChild - dir * r}Q${elbow} ${yChild} ${elbow + r} ${yChild}H${xChild}`}
+                  />
+                )
+              })}
           </svg>
           {layout.groups.map(group => <div key={group.number} className="pointer-events-none absolute inset-x-0" style={{ top: group.y, height: GROUP }}>
             <div className="sticky left-0 z-20 flex h-full w-[var(--labels)] items-center gap-1.5 border-r border-[#dce7e3] bg-[#eff5f2] px-3 text-xs font-bold text-[#39574f]"><Icon name="layers" width={14} height={14} className="shrink-0 text-[#286951]" /> {group.number}ª geração</div>
           </div>)}
           {layout.rows.map(({ person, y }) => {
             const muted = Boolean(highlighted && !highlighted.has(person.id))
-            const toggle = person.lateral && person.parentMarriageId
+            const toggle = person.lateral && (person.parentMarriageId || person.singleParentId)
+            const shownName = resolveDisplayName(person)
+            const maiden = formatMaidenSubtitle(person)
             return <div key={person.id} className="pointer-events-none absolute inset-x-0 flex" style={{ top: y, height: ROW }}>
               <div className={`pointer-events-auto sticky left-0 z-20 flex h-full w-[var(--labels)] items-center border-r border-b border-[#e3ebe8] pl-2.5 ${selected === person.id || focus === person.id ? 'bg-[#e7f4ed]' : 'bg-white'}`}>
-                <button type="button" onClick={() => open(person.id)} onMouseEnter={() => setHover(person.id)} onMouseLeave={() => setHover(undefined)} title={person.name} className="flex h-full min-w-0 flex-1 items-center gap-2 rounded-md text-left focus-visible:outline-offset-[-2px]" style={{ opacity: muted ? .22 : 1 }}>
-                  <span className="hidden size-6 shrink-0 place-items-center rounded-full border border-[#dce8e3] bg-[#eef5f1] text-[11px] font-bold text-[#214c3f] sm:grid">{initials(person.name)}</span>
-                  <span className="truncate text-[13px] font-semibold text-[#243f36]">{person.name}</span>
+                <button type="button" onClick={() => open(person.id)} onMouseEnter={() => setHover(person.id)} onMouseLeave={() => setHover(undefined)} title={maiden ? `${shownName} (${maiden})` : shownName} className="flex h-full min-w-0 flex-1 items-center gap-2 rounded-md text-left focus-visible:outline-offset-[-2px]" style={{ opacity: muted ? .22 : 1 }}>
+                  <span className="hidden size-6 shrink-0 place-items-center rounded-full border border-[#dce8e3] bg-[#eef5f1] text-[11px] font-bold text-[#214c3f] sm:grid">{initials(shownName)}</span>
+                  <span className="truncate text-[13px] font-semibold text-[#243f36]">{shownName}</span>
                 </button>
-                <button type="button" aria-label={`${focus === person.id ? 'Remover foco de' : 'Destacar linhagem de'} ${person.name}`} title="Destacar linhagem" aria-pressed={focus === person.id} onMouseEnter={() => setHover(person.id)} onMouseLeave={() => setHover(undefined)} onClick={() => setFocus(focus === person.id ? undefined : person.id)} className={`grid size-9 shrink-0 place-items-center rounded-md text-[#47695e] hover:bg-[#eaf4ef] ${focus === person.id ? 'bg-[#dcefe4] !text-[#14634e]' : ''}`}><Icon name="focus" width={15} height={15} /></button>
+                <button type="button" aria-label={`${focus === person.id ? 'Remover foco de' : 'Destacar linhagem de'} ${shownName}`} title="Destacar linhagem" aria-pressed={focus === person.id} onMouseEnter={() => setHover(person.id)} onMouseLeave={() => setHover(undefined)} onClick={() => setFocus(focus === person.id ? undefined : person.id)} className={`grid size-9 shrink-0 place-items-center rounded-md text-[#47695e] hover:bg-[#eaf4ef] ${focus === person.id ? 'bg-[#dcefe4] !text-[#14634e]' : ''}`}><Icon name="focus" width={15} height={15} /></button>
               </div>
               <div className="pointer-events-none absolute inset-0 transition-opacity motion-reduce:transition-none [&_button]:pointer-events-auto" style={{ opacity: muted ? .22 : 1 }} onMouseEnter={() => setHover(person.id)} onMouseLeave={() => setHover(undefined)}>
                 <LifeBar person={person} data={data} x={layout.x} today={today} open={event => open(person.id, event)} marriageColors={layout.marriageColors} />
               </div>
               {toggle && <button type="button" aria-expanded={expanded.has(person.id)} onClick={() => toggleBranch(person.id)} className="pointer-events-auto absolute top-0 z-[13] flex h-full items-center gap-1 whitespace-nowrap rounded-md text-xs font-semibold text-[#185a47] hover:text-[#092e24]" style={{ left: `calc(var(--labels) + ${Math.max(3, layout.x(person.birth) - 148)}px)`, opacity: muted ? .22 : 1 }}>
-                <span className="flex items-center gap-1 rounded-md border border-[#d9e8e1] bg-[#f2f8f5] px-2 py-0.5"><Icon name={expanded.has(person.id) ? 'chevron' : 'plus'} width={12} height={12} />{expanded.has(person.id) ? 'Recolher pais' : `Ver pais de ${person.name.split(' ')[0]}`}</span>
+                <span className="flex items-center gap-1 rounded-md border border-[#d9e8e1] bg-[#f2f8f5] px-2 py-0.5"><Icon name={expanded.has(person.id) ? 'chevron' : 'plus'} width={12} height={12} />{expanded.has(person.id) ? 'Recolher pais' : `Ver pais de ${shownName.split(' ')[0]}`}</span>
               </button>}
             </div>
           })}
@@ -323,6 +421,7 @@ export default function App() {
   const selected = data.people.find(p => p.id === selection?.id)
   const firstYear = data.people.length ? Math.min(...data.people.map(p => yearOf(p.birth))) : yearOf(today)
   const lastYear = Math.max(yearOf(today), ...data.people.flatMap(p => [yearOf(p.birth), p.death ? yearOf(p.death) : 0]))
+  const conjugalCount = data.marriages.filter(isConjugalUnion).length
   const example = data.people.some(p => p.id === seed.people[0].id)
   const displayFamilyName = treeTitle || (example ? 'Família Nogueira' : 'Minha árvore familiar')
   const localMigrationData = cloudRepo && hasStoredLocalTree() ? readStoredLocalTree() : null
@@ -402,7 +501,7 @@ export default function App() {
           <span className="font-display text-base font-semibold tracking-tight text-[#14634e] sm:text-lg">{displayFamilyName}</span>
           <div className="flex flex-wrap items-center gap-2" aria-label="Indicadores">
             <StatPill icon="people" value={data.people.length} label="pessoas" tone="bg-[#e4f2eb] text-[#17654e]" />
-            <StatPill icon="rings" value={data.marriages.length} label="casamentos" tone="bg-[#f0eafa] text-[#684399]" />
+            <StatPill icon="rings" value={conjugalCount} label="casamentos" tone="bg-[#f0eafa] text-[#684399]" />
             <StatPill icon="calendar" value={`${firstYear} – ${lastYear}`} tone="bg-[#f8efdc] text-[#805018]" />
           </div>
         </div>
@@ -413,7 +512,7 @@ export default function App() {
             <button className={compactButton} onClick={exportTree}><Icon name="download" width={15} height={15} /> Exportar JSON</button>
           </div>
           <div className="flex flex-wrap items-center gap-1.5">
-            <button className={compactButton} onClick={() => setEditor({ type: 'marriage' })}><Icon name="rings" width={16} height={16} /> Registrar casamento</button>
+            <button className={compactButton} onClick={() => setEditor({ type: 'marriage' })}><Icon name="rings" width={16} height={16} /> Registrar união</button>
             <button className={compactPrimary} onClick={() => setEditor({ type: 'person' })}><Icon name="plus" width={16} height={16} /> Adicionar pessoa</button>
           </div>
         </div>
@@ -429,7 +528,7 @@ export default function App() {
       )}
     </main>
     {notice && <div role="status" className="fixed right-4 bottom-4 z-50 max-w-[calc(100%-2rem)] rounded-xl bg-[#153e31] px-4 py-3 text-sm font-semibold text-white shadow-xl">{notice}</div>}
-    {selected && !editor && <PersonDrawer person={selected} data={data} selectedEvent={selection?.event} marriageColors={resolvedColors} close={() => setSelection(undefined)} edit={setEditor} />}
+    {selected && !editor && <PersonDrawer person={selected} data={data} today={today} selectedEvent={selection?.event} marriageColors={resolvedColors} close={() => setSelection(undefined)} edit={setEditor} />}
     {editor && <EditorPanel editor={editor} close={() => setEditor(undefined)} data={data} repository={repository} saved={(next, message) => { setData(next); setEditor(undefined); setNotice(message); if (editor.type === 'import' || editor.type === 'delete') setSelection(undefined) }} />}
     {cloudModal && cloudRepo && (
       <CloudOnboardingModal
