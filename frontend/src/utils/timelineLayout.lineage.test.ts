@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { seed, type TreeData } from '../services/treeRepository'
+import { seed, type Marriage, type Person, type TreeData } from '../services/treeRepository'
 import { colorDistance, distinctLineageColor, MIN_CROSSING_COLOR_DISTANCE, mixPigmentColors } from './colorMix'
 import { lineage, makeLayout, marriageColor, personHistory, segmentsIntersect } from './timelineLayout'
 
@@ -116,5 +116,40 @@ describe('US-003 — Conectores SVG, distinção cromática em cruzamentos (BR08
     for (const muted of ['Sofia Nogueira', 'Mateus Nogueira', 'Mariana Nogueira', 'Eduardo Nogueira', 'Rafael Mendes', 'Isabela Mendes', 'Clara Vasconcelos', 'Roberto Mendes']) {
       expect(names).not.toContain(muted)
     }
+  })
+
+  it('FR33 / BR24: relação não conjugal não altera cor da barra dos genitores e genitor único posiciona filho na geração seguinte e funciona no modo foco', () => {
+    const mae: Person = { id: '11111111-1111-4111-8111-111111111111', name: 'Bisavó', birth: '1900-01-01', color: '#EAB308' }
+    const marido: Person = { id: '22222222-2222-4222-8222-222222222222', name: 'Marido Oficial', birth: '1898-01-01', color: '#2563EB' }
+    const paiBio: Person = { id: '33333333-3333-4333-8333-333333333333', name: 'Pai Biológico', birth: '1899-01-01', color: '#DC2626' }
+    const casOficial: Marriage = { id: '44444444-4444-4444-8444-444444444444', spouseAId: mae.id, spouseBId: marido.id, date: '1920-05-10', status: 'ativo' }
+    const relExtra: Marriage = { id: '55555555-5555-4555-8555-555555555555', spouseAId: mae.id, spouseBId: paiBio.id, unionType: 'relacionamento_nao_conjugal', status: 'ativo' }
+    const filhoExtra: Person = { id: '66666666-6666-4666-8666-666666666666', name: 'Avô Extra', birth: '1925-03-10', color: '#0D9488', parentMarriageId: relExtra.id }
+    const filhaSolo: Person = { id: '77777777-7777-4777-8777-777777777777', name: 'Filha Natural', birth: '1916-07-01', birthPrecision: 'approx', color: '#DB2777', singleParentId: mae.id }
+
+    const data: TreeData = { people: [mae, marido, paiBio, filhoExtra, filhaSolo], marriages: [casOficial, relExtra] }
+    const layout = makeLayout(data, new Set(), '2026-12-19', 1000, 6.8)
+
+    expect(layout.couples.map(m => m.id)).toEqual([casOficial.id])
+    expect(layout.nonConjugalUnions.map(m => m.id)).toEqual([relExtra.id])
+
+    // Barra da mãe muda APENAS para o casamento oficial (2 segmentos: individual + casamento), jamais para a relação não conjugal
+    const histMae = personHistory(mae, data, layout.marriageColors)
+    expect(histMae.segments).toHaveLength(2)
+    expect(histMae.events.some(e => e.type === 'filho' && e.relatedPersonId === filhoExtra.id)).toBe(true)
+    expect(histMae.events.some(e => e.type === 'filho' && e.relatedPersonId === filhaSolo.id)).toBe(true)
+
+    // Barra do pai biológico mantém cor sólida (1 segmento) sem mistura conjugal
+    const histPaiBio = personHistory(paiBio, data, layout.marriageColors)
+    expect(histPaiBio.segments).toHaveLength(1)
+
+    // Modo foco no filho extra destaca ambos os pais biológicos; modo foco na filha natural destaca a mãe solo
+    const focoExtra = lineage(filhoExtra.id, data)
+    expect(focoExtra.has(mae.id)).toBe(true)
+    expect(focoExtra.has(paiBio.id)).toBe(true)
+    expect(focoExtra.has(marido.id)).toBe(false)
+
+    const focoSolo = lineage(filhaSolo.id, data)
+    expect(focoSolo.has(mae.id)).toBe(true)
   })
 })
