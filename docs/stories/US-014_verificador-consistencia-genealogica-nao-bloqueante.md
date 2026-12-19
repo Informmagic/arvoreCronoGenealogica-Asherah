@@ -1,8 +1,8 @@
 # User Story: [US-014] Verificador de Consistência Genealógica Não Bloqueante
 
 **Epic:** EPIC-004 — Identidade Genealógica, Inteligência Cronológica & Build Otimizado (Onda 1)  
-**GitHub Epic Issue:** -  
-**GitHub US Issue:** -  
+**GitHub Epic Issue:** [#16](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/16)  
+**GitHub US Issue:** [#20](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/20)  
 **Prioridade:** Media  
 **Story Points:** 3  
 **Sprint:** Sprint 03  

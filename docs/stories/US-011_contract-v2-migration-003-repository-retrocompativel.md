@@ -1,8 +1,8 @@
 # User Story: [US-011] Contract v2, Migration 003 (Asherah-DB), TreeRepository e JSON Retrocompatível
 
 **Epic:** EPIC-004 — Identidade Genealógica, Inteligência Cronológica & Build Otimizado (Onda 1)  
-**GitHub Epic Issue:** -  
-**GitHub US Issue:** -  
+**GitHub Epic Issue:** [#16](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/16)  
+**GitHub US Issue:** [#17](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/17)  
 **Prioridade:** Alta  
 **Story Points:** 5  
 **Sprint:** Sprint 03  

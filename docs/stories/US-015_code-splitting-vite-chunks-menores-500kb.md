@@ -1,8 +1,8 @@
 # User Story: [US-015] Code-Splitting em frontend/vite.config.ts (Chunks < 500 kB)
 
 **Epic:** EPIC-004 — Identidade Genealógica, Inteligência Cronológica & Build Otimizado (Onda 1)  
-**GitHub Epic Issue:** -  
-**GitHub US Issue:** -  
+**GitHub Epic Issue:** [#16](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/16)  
+**GitHub US Issue:** [#21](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/21)  
 **Prioridade:** Media  
 **Story Points:** 2  
 **Sprint:** Sprint 03  

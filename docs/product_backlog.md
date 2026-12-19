@@ -81,17 +81,17 @@ Use `Spec`, `Contract` e `BDD` para rastrear os artefatos tecnicos quando a User
 **Objetivo:** Evoluir o modelo de dados (`Contract v2` + migration `003` no `Asherah-DB`), a UI e a ficha de detalhes com nomes de solteira(o)/casada(o)/apelido, datas parciais/aproximadas, locais, profissão, biografia, fontes, cálculos automáticos de idades (inclusive idade de pai/mãe ao nascimento do filho) e durações, verificador de consistência genealógica não bloqueante e code-splitting no Vite (`chunks < 500 kB`).  
 **Valor de negocio:** Alto  
 **Estimativa:** 20 pontos  
-**GitHub Epic Issue:** -  
+**GitHub Epic Issue:** [#16](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/16)  
 
 ##### User Stories
 
 | ID | Issue | Titulo | Story Points | Status | Sprint | Requisitos | Spec | Contract | BDD |
 |----|-------|--------|--------------|--------|--------|------------|------|----------|-----|
-| [US-011](stories/US-011_contract-v2-migration-003-repository-retrocompativel.md) | - | Contract v2, Migration `003` (`Asherah-DB`), `TreeRepository` e JSON retrocompatível (nomes, datas parciais, locais, profissão, notas, fontes e filiação real `FR33`) | 5 | To Do | Sprint 03 | FR20, FR21, FR22, FR33, BR16, BR17, BR22, BR24, NFR13, NFR16, NFR18 | - | docs/contracts/supabase_tree_repository.yaml | - |
-| [US-012](stories/US-012_nomes-multiplos-datas-parciais-dados-biograficos-ui.md) | - | UI de nomes múltiplos, datas parciais/aproximadas, dados biográficos/fontes, genitor único, relação não conjugal e filiação registral/adotiva | 5 | To Do | Sprint 03 | FR20, FR21, FR22, FR33, BR16, BR17, BR19, BR24, NFR17, NFR18 | - | - | - |
-| [US-013](stories/US-013_inteligencia-cronologica-idades-duracoes-ficha.md) | - | Inteligência cronológica na ficha de detalhes: idades nos marcos, idade de pai/mãe (ou genitor único) no nascimento de cada filho e durações | 5 | To Do | Sprint 03 | FR23, FR33, BR17, BR19, BR24, NFR18 | - | - | - |
-| [US-014](stories/US-014_verificador-consistencia-genealogica-nao-bloqueante.md) | - | Verificador de Consistência Genealógica não bloqueante com badge discreto e salto direto para edição | 3 | To Do | Sprint 03 | FR24, FR33, BR18, BR19, BR24, NFR17, NFR18 | - | - | - |
-| [US-015](stories/US-015_code-splitting-vite-chunks-menores-500kb.md) | - | Code-splitting em `frontend/vite.config.ts` (`manualChunks`) eliminando aviso de chunk `> 500 kB` | 2 | To Do | Sprint 03 | FR25, NFR15 | - | - | - |
+| [US-011](stories/US-011_contract-v2-migration-003-repository-retrocompativel.md) | [#17](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/17) | Contract v2, Migration `003` (`Asherah-DB`), `TreeRepository` e JSON retrocompatível (nomes, datas parciais, locais, profissão, notas, fontes e filiação real `FR33`) | 5 | To Do | Sprint 03 | FR20, FR21, FR22, FR33, BR16, BR17, BR22, BR24, NFR13, NFR16, NFR18 | - | docs/contracts/supabase_tree_repository.yaml | - |
+| [US-012](stories/US-012_nomes-multiplos-datas-parciais-dados-biograficos-ui.md) | [#18](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/18) | UI de nomes múltiplos, datas parciais/aproximadas, dados biográficos/fontes, genitor único, relação não conjugal e filiação registral/adotiva | 5 | To Do | Sprint 03 | FR20, FR21, FR22, FR33, BR16, BR17, BR19, BR24, NFR17, NFR18 | - | - | - |
+| [US-013](stories/US-013_inteligencia-cronologica-idades-duracoes-ficha.md) | [#19](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/19) | Inteligência cronológica na ficha de detalhes: idades nos marcos, idade de pai/mãe (ou genitor único) no nascimento de cada filho e durações | 5 | To Do | Sprint 03 | FR23, FR33, BR17, BR19, BR24, NFR18 | - | - | - |
+| [US-014](stories/US-014_verificador-consistencia-genealogica-nao-bloqueante.md) | [#20](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/20) | Verificador de Consistência Genealógica não bloqueante com badge discreto e salto direto para edição | 3 | To Do | Sprint 03 | FR24, FR33, BR18, BR19, BR24, NFR17, NFR18 | - | - | - |
+| [US-015](stories/US-015_code-splitting-vite-chunks-menores-500kb.md) | [#21](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/21) | Code-splitting em `frontend/vite.config.ts` (`manualChunks`) eliminando aviso de chunk `> 500 kB` | 2 | To Do | Sprint 03 | FR25, NFR15 | - | - | - |
 
 ---
 

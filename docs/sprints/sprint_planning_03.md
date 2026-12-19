@@ -6,7 +6,7 @@
 **Sprint Goal:** Enriquecer a Asherah com nomes múltiplos (solteira/o, casada/o, apelido), datas parciais/aproximadas, locais, profissão, biografia e fontes persistidos em Contract v2 + Migration `003`, inteligência cronológica automática na ficha (idades nos eventos, idade de pai/mãe no nascimento do filho e durações), verificador de consistência não bloqueante e code-splitting no Vite (`chunks < 500 kB`).  
 **GitHub Project:** -  
 **GitHub Sprint Iteration:** -  
-**GitHub Sprint Milestone:** `Sprint: Sprint 03` *(a publicar via `/publish-github-planning`)*  
+**GitHub Sprint Milestone:** [Sprint: Sprint 03 (#3)](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/milestone/3)  
 
 ---
 
@@ -32,8 +32,8 @@
 ### [US-011] Contract v2, Migration `003` (`Asherah-DB`), `TreeRepository` e JSON retrocompatível
 
 - **Prioridade:** Alta
-- **GitHub Epic Issue:** - *(EPIC-004 a publicar)*
-- **GitHub US Issue:** -
+- **GitHub Epic Issue:** [#16](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/16)
+- **GitHub US Issue:** [#17](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/17)
 - **Story Points:** 5
 - **Assignee:** Informmagic / Antigravity
 - **Nivel ScrumAIDev:** 2
@@ -52,8 +52,8 @@
 ### [US-012] UI de nomes múltiplos, datas parciais/aproximadas e dados biográficos/fontes nos modais e barras
 
 - **Prioridade:** Alta
-- **GitHub Epic Issue:** - *(EPIC-004 a publicar)*
-- **GitHub US Issue:** -
+- **GitHub Epic Issue:** [#16](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/16)
+- **GitHub US Issue:** [#18](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/18)
 - **Story Points:** 5
 - **Assignee:** Informmagic / Antigravity
 - **Nivel ScrumAIDev:** 1
@@ -72,8 +72,8 @@
 ### [US-013] Inteligência cronológica na ficha: idades nos marcos, idade dos pais e durações
 
 - **Prioridade:** Alta
-- **GitHub Epic Issue:** - *(EPIC-004 a publicar)*
-- **GitHub US Issue:** -
+- **GitHub Epic Issue:** [#16](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/16)
+- **GitHub US Issue:** [#19](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/19)
 - **Story Points:** 5
 - **Assignee:** Informmagic / Antigravity
 - **Nivel ScrumAIDev:** 1
@@ -92,8 +92,8 @@
 ### [US-014] Verificador de Consistência Genealógica não bloqueante
 
 - **Prioridade:** Media
-- **GitHub Epic Issue:** - *(EPIC-004 a publicar)*
-- **GitHub US Issue:** -
+- **GitHub Epic Issue:** [#16](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/16)
+- **GitHub US Issue:** [#20](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/20)
 - **Story Points:** 3
 - **Assignee:** Informmagic / Antigravity
 - **Nivel ScrumAIDev:** 1
@@ -111,8 +111,8 @@
 ### [US-015] Code-splitting em `frontend/vite.config.ts` (`chunks < 500 kB`)
 
 - **Prioridade:** Media
-- **GitHub Epic Issue:** - *(EPIC-004 a publicar)*
-- **GitHub US Issue:** -
+- **GitHub Epic Issue:** [#16](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/16)
+- **GitHub US Issue:** [#21](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/21)
 - **Story Points:** 2
 - **Assignee:** Informmagic / Antigravity
 - **Nivel ScrumAIDev:** 1

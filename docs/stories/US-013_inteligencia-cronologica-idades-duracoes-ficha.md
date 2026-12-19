@@ -1,8 +1,8 @@
 # User Story: [US-013] Inteligência Cronológica na Ficha: Idades nos Marcos, Idade dos Pais e Durações
 
 **Epic:** EPIC-004 — Identidade Genealógica, Inteligência Cronológica & Build Otimizado (Onda 1)  
-**GitHub Epic Issue:** -  
-**GitHub US Issue:** -  
+**GitHub Epic Issue:** [#16](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/16)  
+**GitHub US Issue:** [#19](https://github.com/Informmagic/arvoreCronoGenealogica-Asherah/issues/19)  
 **Prioridade:** Alta  
 **Story Points:** 5  
 **Sprint:** Sprint 03  
