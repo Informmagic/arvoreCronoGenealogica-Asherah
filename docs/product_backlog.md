@@ -2,7 +2,7 @@
 
 **Produto:** Árvore Crono-Genealógica - Asherah  
 **Product Owner:** Usuário (Informmagic)  
-**Ultima atualizacao:** 2026-12-18 (Sprint 02 planejada)  
+**Ultima atualizacao:** 2026-12-19 (Fase 3+: EPIC-004..EPIC-007 / US-011..US-026 estruturados; Sprint 03 planejada)  
 
 ---
 
@@ -13,6 +13,7 @@
 **Documentos de origem:**
 - Sprint 01: `docs/discovery/arvore-crono-genealogica-asherah.md` (`PROBLEM_READY`) · `docs/requirements/arvore-crono-genealogica-asherah.md` (`REQUIREMENTS_READY`)
 - Sprint 02: `docs/discovery/sprint-02-supabase-cloud.md` (`PROBLEM_READY`) · `docs/requirements/sprint-02-supabase-cloud.md` (`REQUIREMENTS_READY`)
+- Fase 3+ (Sprints 03–06): `docs/discovery/fase-3-evolucao-genealogica.md` (`PROBLEM_READY`) · `docs/requirements/fase-3-evolucao-genealogica.md` (`REQUIREMENTS_READY`)
 - Fonte primária de UI: `examples/figma/arvoreCronoGenealogica.zip` (`copia_integral_frontend`)
 
 Use `Spec`, `Contract` e `BDD` para rastrear os artefatos tecnicos quando a User Story exigir governanca adicional. Quando nao se aplicar, use `-`.
@@ -75,6 +76,80 @@ Use `Spec`, `Contract` e `BDD` para rastrear os artefatos tecnicos quando a User
 
 ---
 
+#### [EPIC-004] Identidade Genealógica, Inteligência Cronológica & Build Otimizado (Onda 1)
+
+**Objetivo:** Evoluir o modelo de dados (`Contract v2` + migration `003` no `Asherah-DB`), a UI e a ficha de detalhes com nomes de solteira(o)/casada(o)/apelido, datas parciais/aproximadas, locais, profissão, biografia, fontes, cálculos automáticos de idades (inclusive idade de pai/mãe ao nascimento do filho) e durações, verificador de consistência genealógica não bloqueante e code-splitting no Vite (`chunks < 500 kB`).  
+**Valor de negocio:** Alto  
+**Estimativa:** 20 pontos  
+**GitHub Epic Issue:** -  
+
+##### User Stories
+
+| ID | Issue | Titulo | Story Points | Status | Sprint | Requisitos | Spec | Contract | BDD |
+|----|-------|--------|--------------|--------|--------|------------|------|----------|-----|
+| [US-011](stories/US-011_contract-v2-migration-003-repository-retrocompativel.md) | - | Contract v2, Migration `003` (`Asherah-DB`), `TreeRepository` e JSON retrocompatível (nomes, datas parciais, locais, profissão, notas e fontes) | 5 | To Do | Sprint 03 | FR20, FR21, FR22, BR16, BR17, BR22, NFR13, NFR16, NFR18 | - | docs/contracts/supabase_tree_repository.yaml | - |
+| [US-012](stories/US-012_nomes-multiplos-datas-parciais-dados-biograficos-ui.md) | - | UI de nomes múltiplos (solteira/o, casada/o, apelido), datas parciais/aproximadas e dados biográficos/fontes nos modais e barras | 5 | To Do | Sprint 03 | FR20, FR21, FR22, BR16, BR17, BR19, NFR17, NFR18 | - | - | - |
+| [US-013](stories/US-013_inteligencia-cronologica-idades-duracoes-ficha.md) | - | Inteligência cronológica na ficha de detalhes: idades nos marcos, idade de pai/mãe no nascimento de cada filho e durações | 5 | To Do | Sprint 03 | FR23, BR17, BR19, NFR18 | - | - | - |
+| [US-014](stories/US-014_verificador-consistencia-genealogica-nao-bloqueante.md) | - | Verificador de Consistência Genealógica não bloqueante com badge discreto e salto direto para edição | 3 | To Do | Sprint 03 | FR24, BR18, BR19, NFR17, NFR18 | - | - | - |
+| [US-015](stories/US-015_code-splitting-vite-chunks-menores-500kb.md) | - | Code-splitting em `frontend/vite.config.ts` (`manualChunks`) eliminando aviso de chunk `> 500 kB` | 2 | To Do | Sprint 03 | FR25, NFR15 | - | - | - |
+
+---
+
+### Média Prioridade (Ondas 2 a 4 — Refinamento Just-in-Time na Abertura de Cada Sprint)
+
+#### [EPIC-005] Memória Visual Segura (Supabase Storage), Busca, Parentesco & Contexto Histórico (Onda 2)
+
+**Objetivo:** Adicionar foto de perfil (avatar) e galeria de memórias em bucket privado `tree-media` com RLS + compressão client-side, calculadora de parentesco em `pt-BR` + tempo de convivência, faixa opcional de marcos históricos na régua, busca com salto/foco, filtros e painel de estatísticas da família.  
+**Valor de negocio:** Alto  
+**Estimativa:** 20 pontos  
+**GitHub Epic Issue:** -  
+
+##### User Stories
+
+| ID | Issue | Titulo | Story Points | Status | Sprint | Requisitos | Spec | Contract | BDD |
+|----|-------|--------|--------------|--------|--------|------------|------|----------|-----|
+| US-016 | - | Contract Storage/Media, Migration `004` (bucket privado `tree-media`, RLS em `storage.objects`, tabela `media_items`), compressão client-side e testes | 5 | Backlog | Sprint 04 | FR26, BR20, NFR13, NFR14, NFR16, NFR18 | - | docs/contracts/supabase_tree_repository.yaml | - |
+| US-017 | - | UI de Foto de Perfil (avatar circular na coluna esquerda/drawer) e Galeria de Memórias (retratos/certidões com data, legenda e zoom) | 5 | Backlog | Sprint 04 | FR26, BR19, BR20, NFR14, NFR17 | - | docs/contracts/supabase_tree_repository.yaml | - |
+| US-018 | - | Calculadora de Parentesco em `pt-BR` (BFS com múltiplos caminhos) e "Tempo de Convivência" simultânea entre duas pessoas | 5 | Backlog | Sprint 04 | FR27, BR17, BR19, NFR18 | - | - | - |
+| US-019 | - | Busca rápida com salto/foco no canvas, filtros rápidos, painel de estatísticas da família e faixa opcional de Marcos Históricos na régua | 5 | Backlog | Sprint 04 | FR28, FR29, BR16, BR19, NFR17, NFR18 | - | - | - |
+
+---
+
+#### [EPIC-006] Interoperabilidade GEDCOM & Exportação Visual de Alta Resolução (Onda 3)
+
+**Objetivo:** Permitir exportar e importar árvores no padrão universal GEDCOM (`.ged` 5.5.1/7.0 UTF-8) em TypeScript puro e exportar a visualização crono-genealógica colorida em SVG vetorial, PNG 2x e PDF para impressão.  
+**Valor de negocio:** Alto  
+**Estimativa:** 13 pontos  
+**GitHub Epic Issue:** -  
+
+##### User Stories
+
+| ID | Issue | Titulo | Story Points | Status | Sprint | Requisitos | Spec | Contract | BDD |
+|----|-------|--------|--------------|--------|--------|------------|------|----------|-----|
+| US-020 | - | Exportador GEDCOM (`.ged` 5.5.1/7.0 UTF-8) em TypeScript puro com cobertura Vitest | 3 | Backlog | Sprint 05 | FR30, BR22, NFR18, NFR20 | - | - | - |
+| US-021 | - | Importador GEDCOM (`.ged`) defensivo (FamilySearch/MyHeritage/Ancestry/Gramps) com prévia de avisos, cores automáticas e carga atômica | 5 | Backlog | Sprint 05 | FR30, BR22, NFR18, NFR20 | - | - | - |
+| US-022 | - | Exportação visual da árvore crono-genealógica em **SVG vetorial**, **PNG alta resolução (2x)** e **PDF** para impressão | 5 | Backlog | Sprint 05 | FR31, BR19, NFR18, NFR20 | - | - | - |
+
+---
+
+#### [EPIC-007] Multi-Árvores, Compartilhamento Somente-Leitura (LGPD) & Deploy HTTPS (Onda 4)
+
+**Objetivo:** Ativar gestão de múltiplas árvores sobre `public.trees`, compartilhamento somente-leitura via link secreto revogável (`?share=<token>`) com mascaramento LGPD server-side de pessoas vivas e deploy contínuo HTTPS no GitHub Pages (preparado via `VITE_BASE_PATH` para migração limpa para Cloudflare Pages).  
+**Valor de negocio:** Alto  
+**Estimativa:** 18 pontos  
+**GitHub Epic Issue:** -  
+
+##### User Stories
+
+| ID | Issue | Titulo | Story Points | Status | Sprint | Requisitos | Spec | Contract | BDD |
+|----|-------|--------|--------------|--------|--------|------------|------|----------|-----|
+| US-023 | - | Seletor e gestão completa de múltiplas árvores sobre `public.trees` (criar, alternar, renomear, excluir com proteção `BR23`) | 5 | Backlog | Sprint 06 | FR32, BR23, NFR13, NFR17, NFR18 | - | docs/contracts/supabase_tree_repository.yaml | - |
+| US-024 | - | Contract Share, Migration `005` (`public.tree_shares` + RPC `get_shared_tree` com mascaramento LGPD server-side) e auditoria `get_advisors` | 5 | Backlog | Sprint 06 | FR32, BR21, NFR13, NFR16, NFR18 | - | docs/contracts/supabase_tree_repository.yaml | - |
+| US-025 | - | UI de geração/revogação de link secreto (`?share=<token>`, toggle *"Ocultar detalhes e fotos de pessoas vivas"*) e visualizador somente-leitura sem login | 5 | Backlog | Sprint 06 | FR32, BR21, NFR17, NFR19 | - | docs/contracts/supabase_tree_repository.yaml | - |
+| US-026 | - | Deploy contínuo HTTPS no GitHub Pages (`.github/workflows/deploy-pages.yml`, `VITE_BASE_PATH` portável para Cloudflare Pages e Redirect URLs Auth) | 3 | Backlog | Sprint 06 | FR32, NFR19 | - | - | - |
+
+---
+
 ## Roadmap Overview
 
 ### Fase 1 — MVP Local-First (Concluído — Sprint 01: 23/23 pontos)
@@ -87,9 +162,11 @@ Use `Spec`, `Contract` e `BDD` para rastrear os artefatos tecnicos quando a User
 - [x] **Banco `Asherah-DB`, RLS e Contract Nível 2 (`US-007`, `US-008`):** `trees`, `people`, `marriages`, RLS estrito anti-BOLA/IDOR, RPC `replace_user_tree` (`SECURITY INVOKER`) e auditoria `get_advisors`.
 - [x] **Adaptador Nuvem e Login Obrigatório (`US-009`, `US-010`):** `@supabase/supabase-js` pinado, `SupabaseTreeRepository`, tela de Login/Cadastro obrigatória, onboarding e migração segura `LocalStorage → Nuvem`.
 
-### Fase 3 — Evoluções Futuras (LATER)
-- [ ] Seletor de múltiplas árvores por conta e compartilhamento colaborativo/somente leitura por convite.
-- [ ] Login social (Google OAuth), upload de fotos no Supabase Storage e exportação PNG/SVG/PDF/GEDCOM.
+### Fase 3 — Evolução Genealógica Completa, Memória Visual, Interoperabilidade e Produção (4 Ondas — Sprints 03 a 06 · 71 pts)
+- [ ] **Onda 1 — Sprint 03 (`EPIC-004`: `US-011..US-015`, 20 pts):** Contract v2 + Migration `003`, nomes de solteira/casada/apelido, datas parciais/aproximadas, locais/profissão/notas/fontes, idades automáticas (inclusive pais no nascimento do filho) e durações, verificador de consistência e code-splitting no Vite.
+- [ ] **Onda 2 — Sprint 04 (`EPIC-005`: `US-016..US-019`, 20 pts):** Avatar e Galeria de Memórias em bucket privado `tree-media` (Supabase Storage + RLS), calculadora de parentesco + tempo de convivência, busca com salto/foco, filtros, estatísticas e marcos históricos na régua.
+- [ ] **Onda 3 — Sprint 05 (`EPIC-006`: `US-020..US-022`, 13 pts):** Exportação e importação GEDCOM (`.ged` 5.5.1/7.0) + exportação visual em SVG/PNG/PDF.
+- [ ] **Onda 4 — Sprint 06 (`EPIC-007`: `US-023..US-026`, 18 pts):** Multi-árvores (`public.trees`), link somente-leitura com proteção LGPD server-side e deploy contínuo HTTPS no GitHub Pages (portável para Cloudflare Pages).
 
 ---
 
